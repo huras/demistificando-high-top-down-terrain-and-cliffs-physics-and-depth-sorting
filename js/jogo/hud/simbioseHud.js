@@ -1,5 +1,6 @@
 /** Barra de golpes da simbiose. Montada uma vez; some fora da fusão. */
 import { CD_GOLPE_S } from "../../pokemon/combate/executor.js";
+import { podeGastarPp, ppDe, ppMaxDe } from "../../pokemon/pp.js";
 import { COR_TIPO } from "../../pokemon/tipos.js";
 import { t } from "../i18n.js";
 import { dispararTeclaSimbiose, estaEmSimbiose, monSimbiose } from "../simbiose.js";
@@ -44,7 +45,7 @@ export function pintarSimbioseHud(agoraMs = performance.now()) {
     return;
   }
   if (agoraMs - ultimo < PASSO_MS && assinatura) {
-    atualizarCd();
+    atualizarEstadoSlots();
     return;
   }
   ultimo = agoraMs;
@@ -55,6 +56,9 @@ export function pintarSimbioseHud(agoraMs = performance.now()) {
   }
   const golpes = ator.golpes || [];
   const tipos = (ator.tipos || []).join(",");
+  const tipoPp = (ator.ppTipos && ator.ppTipos[0]) || golpes[0]?.def?.tipo || "normal";
+  const pp = Math.round(ppDe(ator, tipoPp));
+  const ppMax = ppMaxDe(ator);
   const sig = `${ator.id}:${golpes.map((g) => g?.def?.key || "").join(",")}:${tipos}:${nomeDe(ator)}`;
   if (sig !== assinatura) {
     assinatura = sig;
@@ -79,26 +83,41 @@ export function pintarSimbioseHud(agoraMs = performance.now()) {
         <em data-simbiose-cd="${i}"></em>
       </button>`;
     }).join("");
-    root.innerHTML = `<div class="symbiosis-hud__titulo"><small>${escHtml(t("simbiose.titulo"))}</small><b>${escHtml(nomeDe(ator))}</b><span class="symbiosis-hud__tipos">${tipoEls}</span></div><div class="symbiosis-hud__slots">${slots}</div>`;
+    root.innerHTML = `<div class="symbiosis-hud__titulo"><small>${escHtml(t("simbiose.titulo"))}</small><b>${escHtml(nomeDe(ator))}</b><span class="symbiosis-hud__tipos">${tipoEls}</span></div><div class="symbiosis-hud__slots">${slots}</div><div class="symbiosis-hud__pp"><div class="symbiosis-hud__pp-bar"><i data-simbiose-pp></i></div><span class="symbiosis-hud__pp-num" data-simbiose-pp-num>PP ${pp}/${ppMax}</span></div>`;
   }
   root.hidden = false;
-  atualizarCd();
+  atualizarEstadoSlots();
 }
 
-function atualizarCd() {
+function atualizarEstadoSlots() {
   if (!root) return;
   const ator = monSimbiose();
   const golpes = ator?.golpes || [];
   const nos = root.querySelectorAll("[data-simbiose-cd]");
   for (let i = 0; i < nos.length; i++) {
-    const slot = golpes[Number(nos[i].dataset.simbioseCd)];
+    const idx = Number(nos[i].dataset.simbioseCd);
+    const slot = golpes[idx];
     const cd = slot?.cd || 0;
     const ratio = CD_GOLPE_S > 0 ? Math.max(0, Math.min(1, cd / CD_GOLPE_S)) : 0;
     const btn = nos[i].parentElement;
+    const semPp = !!(slot?.def && !podeGastarPp(ator, slot.def));
+    const pronto = ratio <= 0.001 && !semPp;
     if (btn) {
       btn.style.setProperty("--cd", ratio.toFixed(3));
-      btn.classList.toggle("is-ready", ratio <= 0.001);
+      btn.classList.toggle("is-ready", pronto);
+      btn.classList.toggle("is-sem-pp", semPp);
+      btn.disabled = semPp || !slot?.def;
     }
-    nos[i].textContent = ratio <= 0.001 ? t("simbiose.pronto") : t("simbiose.recarregando");
+    if (semPp) nos[i].textContent = t("simbiose.semPp");
+    else nos[i].textContent = ratio <= 0.001 ? t("simbiose.pronto") : t("simbiose.recarregando");
   }
+
+  const tipoPp = (ator?.ppTipos && ator.ppTipos[0]) || golpes[0]?.def?.tipo || "normal";
+  const pp = Math.round(ppDe(ator, tipoPp));
+  const ppMax = ppMaxDe(ator);
+  const pct = ppMax > 0 ? Math.round((pp / ppMax) * 100) : 0;
+  const bar = root.querySelector("[data-simbiose-pp]");
+  const num = root.querySelector("[data-simbiose-pp-num]");
+  if (bar) bar.style.width = `${pct}%`;
+  if (num) num.textContent = `PP ${pp}/${ppMax}`;
 }

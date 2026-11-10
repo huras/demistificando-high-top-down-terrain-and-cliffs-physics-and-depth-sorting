@@ -217,7 +217,11 @@ export default {
     "unfuseLocked": "Não dá para sair da simbiose dentro do santuário.",
     "titulo": "Simbiose",
     "pronto": "Pronto",
-    "recarregando": "Recarregando"
+    "recarregando": "Recarregando",
+    "semAlvo": "Sem alvo",
+    "semPp": "Sem PP",
+    "emCd": "Recarregando",
+    "foraAlcance": "Fora de alcance"
   },
   "santuario": {
     "entrar": "Entrar",

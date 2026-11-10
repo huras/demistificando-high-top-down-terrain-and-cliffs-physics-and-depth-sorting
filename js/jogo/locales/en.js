@@ -217,7 +217,11 @@ export default {
     "unfuseLocked": "Can't leave symbiosis inside the shrine.",
     "titulo": "Symbiosis",
     "pronto": "Ready",
-    "recarregando": "Charging"
+    "recarregando": "Charging",
+    "semAlvo": "No target",
+    "semPp": "No PP",
+    "emCd": "Charging",
+    "foraAlcance": "Out of range"
   },
   "santuario": {
     "entrar": "Enter",

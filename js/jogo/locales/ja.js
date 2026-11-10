@@ -217,7 +217,11 @@ export default {
     "unfuseLocked": "ほこらのなかではきょうせいをぬけられない。",
     "titulo": "きょうせい",
     "pronto": "じゅんびOK",
-    "recarregando": "チャージ"
+    "recarregando": "チャージ",
+    "semAlvo": "ターゲットなし",
+    "semPp": "PP不足",
+    "emCd": "チャージ",
+    "foraAlcance": "とどかない"
   },
   "santuario": {
     "entrar": "はいる",

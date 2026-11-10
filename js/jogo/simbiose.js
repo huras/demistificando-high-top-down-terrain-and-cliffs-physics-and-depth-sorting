@@ -3,16 +3,28 @@
  * Porta enxuta do Pokémon AI (symbioticFollower), no mesmo corte do ride.
  */
 import { RAIO_CORPO, RAIO_POKEMON } from "../config.js";
+import { sessaoChronoAtiva } from "../combate/chrono/sessao.js";
 import { ehAquatico } from "../pokemon/habitat/gates.js";
 import { obterPonteiroCanvas } from "../entrada/hoverBloco.js";
 import { resetarNav } from "../navegacao/seguirCaminho.js";
+import { cruzaAltura, distEspaco } from "../pokemon/ator.js";
+import {
+  golpeEhSelf,
+  golpePrecisaAtor,
+  materializarPonto,
+  resolverDestinoCampo,
+} from "../pokemon/campo/miraCampo.js";
 import { atorSobPonteiro } from "../pokemon/clique.js";
 import {
   dispararBasicoSimbiose,
   dispararSlotSimbiose,
+  emConjuracao,
 } from "../pokemon/combate/executor.js";
+import { isCombatMotionLocked } from "../pokemon/combate/meleeApproach.js";
 import { projetar3d, projetarChao3d } from "../pokemon/hud.js";
+import { alcanceCorpo } from "../pokemon/ia/espaco.js";
 import { listaParty, pokemonDeployado, alternarCampo } from "../pokemon/party.js";
+import { podeGastarPp } from "../pokemon/pp.js";
 import { efeitosPokemon, relogioPokemon } from "../pokemon/sistema.js";
 import { selvagensAtivos } from "../pokemon/populacao.js";
 import { avisar, estado } from "./estado.js";
@@ -29,6 +41,9 @@ import {
 
 const ALCANCE_CONE = 11;
 const COS_CONE = 0.35;
+const FALHA_MS = 420;
+
+let ultimoAvisoFalha = 0;
 
 let fundido = -1;
 
@@ -314,8 +329,25 @@ function hostilVivo(ator) {
   );
 }
 
+function avisarFalhaSimbiose(ator, chave) {
+  const agora = performance.now();
+  if (agora - ultimoAvisoFalha < FALHA_MS) return;
+  ultimoAvisoFalha = agora;
+  const efeitos = efeitosPokemon();
+  if (efeitos?.flutuar) efeitos.flutuar(ator, t(chave), "#94a3b8");
+}
+
+function encararMira(ator, x, y) {
+  const dx = x - ator.x;
+  const dy = y - ator.y;
+  const len = Math.hypot(dx, dy);
+  if (len < 1e-4) return;
+  ator.dirX = dx / len;
+  ator.dirY = dy / len;
+}
+
 function garantirAlvoCone(ator) {
-  if (hostilVivo(ator.alvo)) return ator.alvo;
+  if (hostilVivo(ator.alvo) && !ator.alvo._pontoOrdem) return ator.alvo;
   const fx = ator.dirX || 0;
   const fy = ator.dirY || 1;
   const fl = Math.hypot(fx, fy) || 1;
@@ -337,19 +369,118 @@ function garantirAlvoCone(ator) {
     melhorD = d2;
   }
   if (melhor) ator.alvo = melhor;
-  return ator.alvo;
+  return hostilVivo(ator.alvo) ? ator.alvo : null;
+}
+
+/**
+ * Resolve mira da fusão: self → pointer (mon/terra) → cone hostil.
+ * @returns {{ alvo: object, x: number, y: number, z: number } | null}
+ */
+function resolverMiraSimbiose(ator, def) {
+  if (golpeEhSelf(def)) {
+    return {
+      alvo: ator,
+      x: ator.x,
+      y: ator.y,
+      z: ator.elevacao ?? ator.z ?? 0,
+    };
+  }
+
+  const destino = resolverDestinoCampo(ator);
+  if (destino?.alvo) {
+    return {
+      alvo: destino.alvo,
+      x: destino.x,
+      y: destino.y,
+      z: destino.z,
+    };
+  }
+
+  if (destino && !golpePrecisaAtor(def)) {
+    return {
+      alvo: materializarPonto(destino.x, destino.y, destino.z),
+      x: destino.x,
+      y: destino.y,
+      z: destino.z,
+    };
+  }
+
+  const cone = garantirAlvoCone(ator);
+  if (cone) {
+    return {
+      alvo: cone,
+      x: cone.x,
+      y: cone.y,
+      z: cone.elevacao ?? cone.z ?? 0,
+    };
+  }
+
+  // Radius / self-adjacent: solta no corpo sem alvo externo.
+  if (def.forma === "radius" || (def.poder || 0) <= 0) {
+    return {
+      alvo: materializarPonto(ator.x, ator.y, ator.elevacao ?? ator.z ?? 0),
+      x: ator.x,
+      y: ator.y,
+      z: ator.elevacao ?? ator.z ?? 0,
+    };
+  }
+  return null;
+}
+
+function podeDispararSimbiose(ator, slot) {
+  if (!ator || !slot?.def) return "vazio";
+  if (cinemaSimbioseAtivo() || sessaoChronoAtiva()) return "bloqueado";
+  if (emConjuracao(ator) || (ator.golpeRecRestante || 0) > 0 || (ator.jatoDur || 0) > 0) {
+    return "ocupado";
+  }
+  if (isCombatMotionLocked(ator)) return "ocupado";
+  if ((slot.cd || 0) > 0) return "cd";
+  if (!podeGastarPp(ator, slot.def)) return "pp";
+  return null;
 }
 
 export function dispararTeclaSimbiose(indice) {
   const ator = monSimbiose();
-  if (!ator || cinemaSimbioseAtivo()) return false;
-  garantirAlvoCone(ator);
-  return dispararSlotSimbiose(ator, indice, relogioPokemon(), efeitosPokemon());
+  if (!ator || cinemaSimbioseAtivo() || sessaoChronoAtiva()) return false;
+  const slot = ator.golpes?.[indice | 0];
+  const trava = podeDispararSimbiose(ator, slot);
+  if (trava === "pp") {
+    avisarFalhaSimbiose(ator, "simbiose.semPp");
+    return false;
+  }
+  if (trava === "cd") {
+    avisarFalhaSimbiose(ator, "simbiose.emCd");
+    return false;
+  }
+  if (trava) return false;
+
+  const mira = resolverMiraSimbiose(ator, slot.def);
+  if (!mira?.alvo) {
+    avisarFalhaSimbiose(ator, "simbiose.semAlvo");
+    return false;
+  }
+
+  if (slot.def.forma === "contact" && !mira.alvo._pontoOrdem && mira.alvo !== ator) {
+    const alcance = alcanceCorpo(slot.def);
+    if (!cruzaAltura(ator, mira.alvo) || distEspaco(ator, mira.alvo) > alcance + 0.12) {
+      avisarFalhaSimbiose(ator, "simbiose.foraAlcance");
+      return false;
+    }
+  }
+
+  encararMira(ator, mira.x, mira.y);
+  ator.alvo = mira.alvo;
+  ator.miraX = mira.x;
+  ator.miraY = mira.y;
+  const ok = dispararSlotSimbiose(ator, indice, relogioPokemon(), efeitosPokemon());
+  if (!ok) return false;
+  if (ator.alvo?._pontoOrdem && (ator.jatoDur || 0) <= 0) ator.alvo = null;
+  return true;
 }
 
 export function cliqueSimbiose(cenario) {
   const ator = monSimbiose();
-  if (!ator || !cenario || cinemaSimbioseAtivo()) return false;
+  if (!ator || !cenario || cinemaSimbioseAtivo() || sessaoChronoAtiva()) return false;
   const canvas = cenario.canvas;
   const cam = cenario.camera3d?.cam;
   const ptr = canvas ? obterPonteiroCanvas(canvas) : null;
@@ -359,7 +490,11 @@ export function cliqueSimbiose(cenario) {
     const sob = atorSobPonteiro(ptr.x, ptr.y, projetar, pes);
     if (hostilVivo(sob) && sob !== ator) ator.alvo = sob;
   }
+  if (!hostilVivo(ator.alvo)) {
+    garantirAlvoCone(ator);
+  }
   if (!hostilVivo(ator.alvo)) return false;
+  encararMira(ator, ator.alvo.x, ator.alvo.y);
   return dispararBasicoSimbiose(ator, relogioPokemon(), efeitosPokemon());
 }
 

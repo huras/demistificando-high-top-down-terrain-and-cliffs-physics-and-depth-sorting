@@ -924,12 +924,14 @@ function soltarGolpe(ator, slot, alvo, agora, efeitos) {
   const alcance = alcanceCorpo(def);
   const d = alvo ? dist(ator, alvo) : Infinity;
   const travado = ator.resultadoTurno && !ator.resultadoTurno.gasto;
+  // Simbiose: corpo do jogador manda — impacto imediato (snap cancela lunge).
+  const fusao = !!ator.simbioseAtivo;
 
-  // Turnos: impacto imediato (teatro). Tempo real: lunge controlado.
-  if (travado) {
-    if (alvo && (d <= alcance || travado)) {
-      avancarNoGolpe(ator, alvo);
-      ator.hopLift = Math.max(ator.hopLift || 0, 0.28);
+  // Turnos / fusão: impacto imediato. Tempo real fora da fusão: lunge controlado.
+  if (travado || fusao) {
+    if (alvo && !alvo._pontoOrdem && (d <= alcance * (fusao ? 1.12 : 1) || travado)) {
+      if (!fusao) avancarNoGolpe(ator, alvo);
+      ator.hopLift = Math.max(ator.hopLift || 0, fusao ? 0.22 : 0.28);
       aplicarDano(
         ator,
         alvo,
@@ -1154,6 +1156,7 @@ export function ensaiarGolpe(ator, agora, efeitos) {
 export function dispararSlotSimbiose(ator, indice, agora, efeitos) {
   const slot = ator?.golpes?.[indice | 0];
   if (!slot?.def) return false;
+  if (!podeGastarPp(ator, slot.def)) return false;
   return dispararGolpeTurno(ator, slot, agora, efeitos);
 }
 
@@ -1161,6 +1164,7 @@ export function dispararSlotSimbiose(ator, indice, agora, efeitos) {
 export function dispararSlotOrdenado(ator, indice, alvo, agora, efeitos) {
   const slot = ator?.golpes?.[indice | 0];
   if (!slot?.def || !alvo || alvo.morto) return false;
+  if (!podeGastarPp(ator, slot.def)) return false;
   ator.alvo = alvo;
   ator.miraX = alvo.x;
   ator.miraY = alvo.y;
@@ -1180,6 +1184,7 @@ export function dispararGolpeTurno(ator, slot, agora, efeitos) {
   if (!ator || !slot) return false;
   if ((slot.cd || 0) > 0 && !(slot.basico || slot.def?.key === "basico")) return false;
   if (emConjuracao(ator) || (ator.golpeRecRestante || 0) > 0 || (ator.jatoDur || 0) > 0) return false;
+  if (!(slot.basico || slot.def?.key === "basico") && !podeGastarPp(ator, slot.def)) return false;
   const alvo = ator.alvo;
   if (!alvo || alvo.morto) return false;
   soltarImediato(ator, slot, alvo, agora, efeitos);

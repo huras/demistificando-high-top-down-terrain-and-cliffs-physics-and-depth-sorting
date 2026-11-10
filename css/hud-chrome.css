@@ -636,6 +636,44 @@
   cursor: default;
 }
 
+.symbiosis-hud__slot.is-sem-pp {
+  opacity: 0.45;
+  filter: grayscale(0.35);
+}
+
+.symbiosis-hud__pp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 160px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #0f172a 68%, transparent);
+  pointer-events: none;
+}
+
+.symbiosis-hud__pp-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #94a3b8 28%, transparent);
+  overflow: hidden;
+}
+
+.symbiosis-hud__pp-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #67e8f9, #fde68a);
+}
+
+.symbiosis-hud__pp-num {
+  font: 700 10px/1 var(--font);
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
 .party-combat__action--skills {
   --c: var(--yellow);
   --cd: var(--yellow-d);

@@ -339,6 +339,8 @@ export function tickGolpesCampo(atores, agora, efeitos) {
   for (let i = 0; i < atores.length; i++) {
     const a = atores[i];
     if (!a || a.morto || a.capturado) continue;
+    // Simbiose: só o jogador dispara (ZXCV / LMB). Sem auto-AI no fundido.
+    if (a.simbioseAtivo || a._simbioseFreeze) continue;
     if (a.ordemGolpe?.ativa) continue;
     if (!a.alvo || a.alvo.morto || a.alvo.capturado || a.alvo._pontoOrdem) continue;
     // Não spammar tiro em mon dormindo / fora do mundo (parece “alvo invisível”).

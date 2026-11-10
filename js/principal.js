@@ -677,12 +677,13 @@ function loop(agora) {
         forcarClimaPreset(obterClima());
       }
       if ((estaEmSimbiose() || cinemaSimbioseAtivo()) && !jogadorMorto() && !trava) {
-        if (estaEmSimbiose()) {
+        if (estaEmSimbiose() && !sessaoChronoAtiva()) {
           if (teclaAgora("KeyZ")) dispararTeclaSimbiose(0);
           if (teclaAgora("KeyX")) dispararTeclaSimbiose(1);
           if (teclaAgora("KeyC")) dispararTeclaSimbiose(2);
           if (teclaAgora("KeyV")) dispararTeclaSimbiose(3);
         } else {
+          // Cinema ou Chrono: engole ZXCV sem disparar.
           teclaAgora("KeyZ");
           teclaAgora("KeyX");
           teclaAgora("KeyC");
