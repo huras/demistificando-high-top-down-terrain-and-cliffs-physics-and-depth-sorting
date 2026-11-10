@@ -28,7 +28,7 @@ export const CAM_TURNO = Object.freeze({
 
 /**
  * Chrono OW: framing lateral estável (sem órbita).
- * Party na esquerda da tela, foe na direita.
+ * Flanco (+/−) escolhido no engate — party não é forçada à esquerda.
  */
 export const CAM_CHRONO = Object.freeze({
   lado: 8.4,

@@ -148,6 +148,11 @@ export const FOLGA_CHAO_DECAL = 1.5;
 export const DESEMPATE_PREF = 0.035;
 export const DESEMPATE_POR_DIST = 0.04;
 export const DESEMPATE_DIST_TETO = 2.2;
+/**
+ * Details lado a lado (mesma depth de root + billboard) z-fightam na GPU.
+ * Colunas pares: +bias; ímpares: 0 — só aproxima, nunca afasta.
+ */
+export const DESEMPATE_COLUNA = 0.05;
 
 const VERT_COLUNA = `
 varying vec3 vPivoWorldColuna;
@@ -165,6 +170,7 @@ varying float vFragWorldYColuna;
  *
  * Desempate: só aproxima o cartão preferido (esquerda / baixo na tela);
  * nunca reduz a folga — evita sumir no terreno.
+ * Paridade de coluna (details): tiles vizinhos em X não empatam no root.
  */
 function calcColunaVert() {
   return `
@@ -187,7 +193,12 @@ function calcColunaVert() {
 `;
 }
 
-function calcColunaFrag(folgaTxt, prefTxt, porDistTxt, tetoTxt) {
+function calcColunaFrag(folgaTxt, prefTxt, porDistTxt, tetoTxt, colunaTxt) {
+  const biasColuna =
+    colunaTxt && colunaTxt !== "0.0"
+      ? `float paridadeColuna = mod(floor(vPivoWorldColuna.x + 1e-4), 2.0);
+  colunaVista.z += paridadeColuna * ${colunaTxt};`
+      : "";
   return `
 {
   float yColuna = max(vFragWorldYColuna, vPivoWorldColuna.y);
@@ -201,13 +212,14 @@ function calcColunaFrag(folgaTxt, prefTxt, porDistTxt, tetoTxt) {
   float pref = clamp(0.5 - 0.5 * telaX - 0.5 * telaY, 0.0, 1.0);
   float escalaDist = clamp((-peVista.z) * ${porDistTxt}, 1.0, ${tetoTxt});
   colunaVista.z += ${folgaTxt} + pref * ${prefTxt} * escalaDist;
+  ${biasColuna}
   vec4 colunaClip = projectionMatrix * colunaVista;
   gl_FragDepth = colunaClip.z / colunaClip.w * 0.5 + 0.5;
 }
 `;
 }
 
-function profundidadeColuna(shader, folgaTxt, prefTxt, porDistTxt, tetoTxt) {
+function profundidadeColuna(shader, folgaTxt, prefTxt, porDistTxt, tetoTxt, colunaTxt = "0.0") {
   if (shader.vertexShader.includes("vPivoWorldColuna")) return;
   shader.vertexShader = shader.vertexShader
     .replace("#include <common>", `#include <common>\n${VERT_COLUNA}`)
@@ -219,7 +231,7 @@ function profundidadeColuna(shader, folgaTxt, prefTxt, porDistTxt, tetoTxt) {
     )
     .replace(
       "#include <dithering_fragment>",
-      `#include <dithering_fragment>\n${calcColunaFrag(folgaTxt, prefTxt, porDistTxt, tetoTxt)}`,
+      `#include <dithering_fragment>\n${calcColunaFrag(folgaTxt, prefTxt, porDistTxt, tetoTxt, colunaTxt)}`,
     );
 }
 
@@ -447,7 +459,7 @@ export function aplicarProfundidadeVolume(material, baseLocalY, folgaPivo = FOLG
  */
 const MARCA_LUZ_BILLBOARD = Symbol("luzBillboard");
 
-export function aplicarLuzBillboard(material, folgaPivo = FOLGA_CHAO) {
+export function aplicarLuzBillboard(material, folgaPivo = FOLGA_CHAO, opts = null) {
   if (!material || material[MARCA_LUZ_BILLBOARD]) return material;
   material[MARCA_LUZ_BILLBOARD] = true;
   if (!material.userData) material.userData = {};
@@ -457,6 +469,8 @@ export function aplicarLuzBillboard(material, folgaPivo = FOLGA_CHAO) {
   const prefTxt = Number(DESEMPATE_PREF).toFixed(4);
   const porDistTxt = Number(DESEMPATE_POR_DIST).toFixed(4);
   const tetoTxt = Number(DESEMPATE_DIST_TETO).toFixed(2);
+  const desempateColuna = opts?.desempateColuna === true;
+  const colunaTxt = desempateColuna ? Number(DESEMPATE_COLUNA).toFixed(4) : "0.0";
   const anterior = material.onBeforeCompile;
   const chaveAnterior = material.customProgramCacheKey;
   material.onBeforeCompile = (shader, renderer) => {
@@ -469,14 +483,15 @@ export function aplicarLuzBillboard(material, folgaPivo = FOLGA_CHAO) {
       "#include <normal_fragment_maps>",
       "#include <normal_fragment_maps>\nnormal = normalize( mat3( viewMatrix ) * uNormalSol );",
     );
-    profundidadeColuna(shader, folgaTxt, prefTxt, porDistTxt, tetoTxt);
+    profundidadeColuna(shader, folgaTxt, prefTxt, porDistTxt, tetoTxt, colunaTxt);
     if (material.isMeshBasicMaterial) receberSombraBasica(shader);
     else sombraColunaBillboard(shader);
   };
   material.customProgramCacheKey = function chaveLuzBillboard() {
     const base = typeof chaveAnterior === "function" ? chaveAnterior.call(this) : "";
     const basica = material.isMeshBasicMaterial ? "|sombra-basica-sol" : "";
-    return `${base}|luz-billboard|coluna|sombra-coluna${basica}|pe-clamp-frag|desempate-pref|${folgaTxt}|${prefTxt}|${porDistTxt}|${tetoTxt}`;
+    const colunaTag = desempateColuna ? `|desempate-coluna|${colunaTxt}` : "";
+    return `${base}|luz-billboard|coluna|sombra-coluna${basica}|pe-clamp-frag|desempate-pref|${folgaTxt}|${prefTxt}|${porDistTxt}|${tetoTxt}${colunaTag}`;
   };
   return material;
 }

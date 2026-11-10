@@ -1,5 +1,10 @@
 import * as THREE from "three";
-import { aplicarLuzBillboard, offsetCasterSol, yawCartaoSol } from "./ceu/luzBillboard.js";
+import {
+  aplicarLuzBillboard,
+  FOLGA_CHAO,
+  offsetCasterSol,
+  yawCartaoSol,
+} from "./ceu/luzBillboard.js";
 import { marcarReflexo, soltarReflexo } from "./ceu/reflexoPoca.js";
 import { aplicarSombraNuvem } from "./ceu/sombraNuvem.js";
 import { marcarSombraSuja } from "./ceu/sombraEstavel.js";
@@ -362,7 +367,7 @@ export function criarVegetacaoBillboard3d() {
       depthWrite: true,
       depthTest: true,
       side: THREE.FrontSide,
-    })), { clareia: true });
+    }), FOLGA_CHAO, { desempateColuna: grama }), { clareia: true });
     if (perfilVento) material = aplicarVentoVeg(material, perfilVento);
     else aplicarFadeParedeInterior(material);
     if (grama) {

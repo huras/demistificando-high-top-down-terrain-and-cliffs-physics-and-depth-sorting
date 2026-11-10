@@ -572,7 +572,7 @@ export const CHRONO = Object.freeze({
   /** Iframe do treinador após fuga (s). */
   FUGA_IFRAME: 1.4,
   /**
-   * Câmera lateral travada (party esquerda / foe direita).
+   * Câmera lateral (flanco natural do engate).
    * Distância no eixo perpendicular à linha de enfrentamento.
    */
   CAM_LADO: 8.4,
@@ -595,6 +595,11 @@ export const CHRONO = Object.freeze({
    * OW usa BILLBOARD_INCLINACAO (−45°) pra câmera top-down.
    */
   BILLBOARD_INCLINACAO: 0,
+  /**
+   * Screen-door Chrono (cunha câmera→linha). Off: terreno opaco; a câmera lateral
+   * já revela o fight. Interior/santuario usa FADE_PAREDE_INTERIOR_* à parte.
+   */
+  FADE_ATIVO: false,
   /** Fade screen-door: cunha câmera → linha party↔foe (billboards inclusos). */
   FADE_ALPHA: 0.28,
   /** Meia-largura na linha de luta (células). Cresce rumo à câmera. */

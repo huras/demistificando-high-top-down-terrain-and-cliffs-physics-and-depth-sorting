@@ -4,7 +4,7 @@
  * de transparent no batch de penhasco — padrão BOTW/AAA de oclusão local.
  *
  * Ativo em: bolso de santuário elemental + overhang/caverna (ar interno).
- * Chrono: cunha câmera → linha party↔foe (inclui palmeiras/billboards na frente).
+ * Chrono outdoor: off por padrão (`CHRONO.FADE_ATIVO`); câmera lateral basta.
  */
 import * as THREE from "three";
 import {
@@ -316,11 +316,11 @@ function mundoDoAtor(ator, out) {
  */
 export function tickFadeParedeInterior(corpo, camera) {
   const sessChrono = obterSessaoChrono();
-  const emChrono = !!sessChrono;
+  const chronoFade = !!sessChrono && CHRONO.FADE_ATIVO !== false;
   if (
     !FADE_PAREDE_INTERIOR_ATIVO ||
     !camera ||
-    (!emChrono && !fadeParedeInteriorDeveAtivar(corpo))
+    (!chronoFade && !fadeParedeInteriorDeveAtivar(corpo))
   ) {
     uniformsFade.uFadeParedeAtivo.value = 0;
     uniformsFade.uFadeParedeN.value = 0;
@@ -335,7 +335,7 @@ export function tickFadeParedeInterior(corpo, camera) {
   if (_dir.lengthSq() < 1e-8) _dir.set(0, -0.7, -0.7).normalize();
   uniformsFade.uFadeParedeDir.value.copy(_dir);
 
-  if (emChrono) {
+  if (chronoFade) {
     const party = primeiroVivo(sessChrono.aliados);
     const foe = primeiroVivo(sessChrono.foes) || ultimoVivo(sessChrono.foes);
     if (!party && !foe) {

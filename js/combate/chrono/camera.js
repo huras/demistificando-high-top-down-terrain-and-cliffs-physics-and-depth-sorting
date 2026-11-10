@@ -1,5 +1,5 @@
 /**
- * Câmera Chrono no OW: lateral travada (party esquerda / foe direita).
+ * Câmera Chrono no OW: perfil lateral estável (flanco escolhido no engate).
  * Entrada/saída interpolam posição e olhar; o yaw do overworld é restaurado ao sair.
  */
 import {
@@ -21,6 +21,8 @@ let modo = "off";
 let faceX = 1;
 let faceY = 0;
 let facePronta = false;
+/** Flanco da câmera: +1 = (−faceY, faceX), −1 = oposto. Travado no engate. */
+let ladoSinal = 1;
 let zoomAtual = 1;
 /** Yaw do overworld antes do Chrono (restaurado na saída). */
 let yawAntes = NaN;
@@ -36,6 +38,7 @@ function resetTotal() {
   facePronta = false;
   faceX = 1;
   faceY = 0;
+  ladoSinal = 1;
   zoomAtual = 1;
   yawAntes = NaN;
   saidaT = 0;
@@ -91,7 +94,14 @@ function normalizar(dx, dy) {
   return { x: dx / len, y: dy / len, len };
 }
 
-function travarFace(party, foe, sess) {
+/**
+ * Trava face + flanco. `camPos` = posição Three da câmera OW no engate (x/z mundo).
+ * @param {object|null} party
+ * @param {object|null} foe
+ * @param {object|null} sess
+ * @param {{ x?: number, z?: number }|null} [camPos]
+ */
+function travarFace(party, foe, sess, camPos = null) {
   if (facePronta) return;
   let dx = 0;
   let dy = 0;
@@ -112,6 +122,30 @@ function travarFace(party, foe, sess) {
   const n = normalizar(dx, dy);
   faceX = n.x;
   faceY = n.y;
+
+  const px = party?.x ?? foe?.x ?? 0;
+  const py = party?.y ?? foe?.y ?? 0;
+  const fx = foe?.x ?? px + faceX * 4;
+  const fy = foe?.y ?? py + faceY * 4;
+  const midX = (px + fx) * 0.5;
+  const midZ = (py + fy) * 0.5;
+
+  let cx = midX;
+  let cz = midZ;
+  if (camPos && Number.isFinite(camPos.x) && Number.isFinite(camPos.z)) {
+    cx = camPos.x;
+    cz = camPos.z;
+  } else if (Number.isFinite(yawAntes)) {
+    // Sem pos: estima o lado da órbita OW (cam atrás no yaw).
+    cx = midX + Math.sin(yawAntes);
+    cz = midZ + Math.cos(yawAntes);
+  }
+  // Lateral canônica (+): (−faceY, faceX). Mantém o flanco onde a cam já estava.
+  const lx = -faceY;
+  const ly = faceX;
+  const dot = (cx - midX) * lx + (cz - midZ) * ly;
+  ladoSinal = dot >= 0 ? 1 : -1;
+
   facePronta = true;
 }
 
@@ -124,8 +158,8 @@ function zoomAlvoDaPose(pose) {
 }
 
 /**
- * Lateral estável: câmera no flanco direito do enfrentamento
- * → party à esquerda da tela, foe à direita.
+ * Perfil lateral estável no flanco escolhido no engate (`ladoSinal`).
+ * Não força party à esquerda — preserva o lado natural da aproximação.
  */
 function destinoLateral(party, foe, pose, dt) {
   const cfgLado = CHRONO.CAM_LADO ?? CAM_CHRONO.lado;
@@ -152,11 +186,9 @@ function destinoLateral(party, foe, pose, dt) {
   zoomAtual += (alvoZoom - zoomAtual) * kZoom;
 
   const dist = (cfgLado + sep * porSep) * zoomAtual;
-
-  // Lateral esquerda do face; câmera no +lateral (= flanco esquerdo)
-  // → party ( −face ) fica à esquerda da tela, foe ( +face ) à direita.
-  const lx = -faceY;
-  const ly = faceX;
+  const sinal = ladoSinal >= 0 ? 1 : -1;
+  const lx = -faceY * sinal;
+  const ly = faceX * sinal;
 
   cam.x = midX + lx * dist;
   cam.y = midY + cfgAlt - cfgOlhar;
@@ -265,7 +297,7 @@ export function aplicarCameraChrono(camera3d, dt, sess, corpo = null) {
       return modo === "saida";
     }
 
-    travarFace(party, foe, sess);
+    travarFace(party, foe, sess, camera3d?._pos || camera3d?.cam?.position || null);
     destinoLateral(party || foe, foe || party, pose, passo);
     aplicarPose(camera3d, passo, true);
     if (camera3d) camera3d.yaw = yawDeCameraThree(camera3d.cam);
