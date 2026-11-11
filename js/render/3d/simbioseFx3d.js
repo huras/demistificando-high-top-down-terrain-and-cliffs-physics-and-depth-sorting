@@ -101,7 +101,8 @@ export function criarSimbioseFx3d() {
   fill.renderOrder = 2;
   anel.renderOrder = 2;
   grupo.add(fill, anel);
-  grupo.scale.set(0.85, 1, 0.35);
+  // Disco no XZ — a câmera faz o achatamento; elipse world-space ficava presa ao norte.
+  grupo.scale.setScalar(0.72);
 
   function atualizar(corpo, fundido) {
     const partes = particulasSimbiose();

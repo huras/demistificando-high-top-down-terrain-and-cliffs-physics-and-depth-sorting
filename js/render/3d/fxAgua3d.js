@@ -123,7 +123,8 @@ export function criarFxAgua3d() {
       ondas.alphas[i] = a.alfa;
       _p.set(o.x, o.z * ALTURA_BLOCO + 0.02, o.y);
       deitar(0);
-      _s.set(a.rx, a.ry, 1);
+      // Círculo no chão; ry era foreshortening 2D preso ao eixo mundo.
+      _s.set(a.rx, a.rx, 1);
       _m.compose(_p, _q, _s);
       ondas.mesh.setMatrixAt(i, _m);
     }

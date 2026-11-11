@@ -200,7 +200,7 @@ export const AGUA_NADO_BOB_PARADO = 0.62;
 export const POKE_ANDAR_BOB = 0;
 export const POKE_ANDAR_SQUASH = 0.035;
 
-/** Elipse na lâmina. rx cresce até CRESCE vezes; ry é fração de rx. */
+/** Onda na lâmina. rx cresce até CRESCE vezes; ry só no render 2D (3D = disco). */
 export const AGUA_ONDA_INTERVALO = 0.12;
 export const AGUA_ONDA_INTERVALO_PARADO = 0.55;
 export const AGUA_ONDA_VIDA = 0.9;

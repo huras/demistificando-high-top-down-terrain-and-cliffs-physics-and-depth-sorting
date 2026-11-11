@@ -454,12 +454,10 @@ export function atualizarParty(corpo, dt, agora, perfil) {
   }
   if (vivo.brilhoBola > 0) vivo.brilhoBola = Math.max(0, vivo.brilhoBola - dt);
   conterNoInterior(vivo);
-  // Montaria: snap do ride manda na posição — não follow.
+  // Montaria / simbiose: snap manda na posição — não follow.
+  // Não zerar vx/andando aqui: tickVisual roda antes do snap e precisa
+  // da velocidade do snap anterior pra escolher Walk.
   if (vivo.rideAtivo || vivo._rideFreeze || vivo._simbioseFreeze || vivo.simbioseAtivo) {
-    vivo.vx = 0;
-    vivo.vy = 0;
-    vivo.andando = false;
-    vivo.correndo = false;
     return;
   }
   // Ordem farm/Força ou canal/carry de lift: não puxar de volta pro follow.

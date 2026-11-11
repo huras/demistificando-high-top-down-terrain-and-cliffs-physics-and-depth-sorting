@@ -2,20 +2,16 @@ import * as THREE from "three";
 import { ALTURA_BLOCO } from "../../config.js";
 import { alturaEm } from "../../mundo/altura.js";
 
-/** Knobs alinhados ao GROUND_OVAL_SHADOW do Pokemon AI. */
-const RAIO_CEL = 0.46;
-const RX = RAIO_CEL * 0.95;
-const RY = RAIO_CEL * 0.38;
-const RAIO_REDONDO = 0.42;
+/** Disco no chão — perspectiva da câmera achata sozinha (sem elipse presa ao norte). */
+const RAIO = 0.42;
 const BASE_ALPHA = 0.34;
 const SHRINK_K = 0.55;
 const HOP_REF = 2.4;
 const LIFT_Y = 0.02;
-const SOUTH_BIAS = 0.08;
 const QUEDA_OFF = 0.28;
 const ALPHA_BAIXA = 0.22;
 
-function criarOval(alphaBase) {
+function criarDisco(alphaBase) {
   const geo = new THREE.CircleGeometry(1, 24);
   geo.rotateX(-Math.PI / 2);
   const mat = new THREE.MeshBasicMaterial({
@@ -39,15 +35,15 @@ function clamp(v, a, b) {
   return Math.max(a, Math.min(b, v));
 }
 
-function elipseTocaCelula(x, y, cx, cy, rx, ry) {
+function discoTocaCelula(x, y, cx, cy, r) {
   const px = clamp(x, cx, cx + 1);
   const py = clamp(y, cy, cy + 1);
-  const dx = (px - x) / rx;
-  const dy = (py - y) / ry;
+  const dx = (px - x) / r;
+  const dy = (py - y) / r;
   return dx * dx + dy * dy <= 1.05;
 }
 
-function coletarToposPerto(x, y, z, rx, ry) {
+function coletarToposPerto(x, y, z, r) {
   const cx0 = Math.floor(x);
   const cy0 = Math.floor(y);
   const altos = [];
@@ -58,7 +54,7 @@ function coletarToposPerto(x, y, z, rx, ry) {
     for (let cx = cx0 - 1; cx <= cx0 + 1; cx++) {
       const hz = alturaEm(cx, cy);
       if (hz <= 0) continue;
-      if (!elipseTocaCelula(x, y, cx, cy, rx, ry)) continue;
+      if (!discoTocaCelula(x, y, cx, cy, r)) continue;
       if (hz === z) altos.push({ cx, cy, z: hz });
       else if (hz < z) {
         baixos.push({ cx, cy, z: hz });
@@ -122,17 +118,14 @@ export function projetarCentroNoChao(camera, vistaX, vistaY, destino = { x: 0, z
 
 /**
  * Sombra de contato (pés + beirada de cliff). Sem cast de shadow map.
- * redonda: disco no pé / contato no chão (origem local do grupo do ator).
+ * Disco no XZ — opts.redonda mantido por compat (sempre circular).
  */
-export function criarSombraContato3d(opcoes = {}) {
-  const redonda = !!opcoes.redonda;
-  const raioX = redonda ? RAIO_REDONDO : RX;
-  const raioZ = redonda ? RAIO_REDONDO : RY;
+export function criarSombraContato3d(_opcoes = {}) {
   const grupo = new THREE.Group();
   grupo.name = "sombra-contato";
 
-  const alto = criarOval(BASE_ALPHA);
-  const baixo = criarOval(ALPHA_BAIXA);
+  const alto = criarDisco(BASE_ALPHA);
+  const baixo = criarDisco(ALPHA_BAIXA);
   baixo.visible = false;
   grupo.add(alto);
   grupo.add(baixo);
@@ -143,7 +136,6 @@ export function criarSombraContato3d(opcoes = {}) {
       const naParede = !!(corpoEstado.escalando && corpoEstado.escalada);
       const dx = desloc?.x || 0;
       const dz = desloc?.z || 0;
-      const bias = redonda ? 0 : SOUTH_BIAS;
       const x = corpoEstado.x + dx;
       const y = corpoEstado.y + dz;
 
@@ -160,11 +152,11 @@ export function criarSombraContato3d(opcoes = {}) {
         alto.visible = true;
         baixo.visible = false;
         alto.material.opacity = BASE_ALPHA * 0.85;
-        alto.scale.set(raioX, 1, raioZ);
+        alto.scale.setScalar(RAIO);
         alto.position.set(
           sx + dx,
           (zChao - elevGrupo) * ALTURA_BLOCO + LIFT_Y,
-          sz + dz + bias,
+          sz + dz,
         );
         return;
       }
@@ -181,19 +173,19 @@ export function criarSombraContato3d(opcoes = {}) {
 
       alto.visible = alpha > 0.04;
       alto.material.opacity = Math.max(0.06, alpha);
-      alto.scale.set(raioX * shrink, 1, raioZ * shrink);
-      alto.position.set(dx, (solo - elev) * ALTURA_BLOCO + LIFT_Y, dz + bias);
+      alto.scale.setScalar(RAIO * shrink);
+      alto.position.set(dx, (solo - elev) * ALTURA_BLOCO + LIFT_Y, dz);
 
-      const { baixos, zBaixo } = coletarToposPerto(x, y, solo, raioX, raioZ);
+      const { baixos, zBaixo } = coletarToposPerto(x, y, solo, RAIO);
       if (baixos.length && zBaixo !== null && solo > zBaixo) {
         const proj = projetarNoChaoBaixo(x, y, baixos);
         baixo.visible = true;
         baixo.material.opacity = ALPHA_BAIXA * shrink * (corpoEstado.noChao ? 1 : 0.7);
-        baixo.scale.set(raioX * 0.85 * shrink, 1, raioZ * 0.85 * shrink);
+        baixo.scale.setScalar(RAIO * 0.85 * shrink);
         baixo.position.set(
           proj.x - corpoEstado.x,
           (proj.z - elev) * ALTURA_BLOCO + LIFT_Y,
-          proj.y - corpoEstado.y + bias,
+          proj.y - corpoEstado.y,
         );
       } else {
         baixo.visible = false;

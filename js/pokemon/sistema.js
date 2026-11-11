@@ -318,6 +318,8 @@ export function tickPokemon(corpo, dt, perfilSeguidor) {
           impactoProjetil(p, alvo, agora, efeitos);
         });
       } else {
+        // Simbiose: ZXCV é do jogador — precisa decair recovery/jato mesmo no modo Chrono OW.
+        if (mon?.simbioseAtivo) tickConjuracao(mon, passo, agora, efeitos);
         // Projéteis órfãos (pré-Chrono) ainda precisam tickar/morrer.
         atualizarProjeteis(passo, atores.concat(treinador), (p, alvo) => {
           impactoProjetil(p, alvo, agora, efeitos);

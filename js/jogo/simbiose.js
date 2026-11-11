@@ -26,6 +26,7 @@ import { alcanceCorpo } from "../pokemon/ia/espaco.js";
 import { listaParty, pokemonDeployado, alternarCampo } from "../pokemon/party.js";
 import { podeGastarPp } from "../pokemon/pp.js";
 import { efeitosPokemon, relogioPokemon } from "../pokemon/sistema.js";
+import { tickVisual } from "../pokemon/sprites.js";
 import { selvagensAtivos } from "../pokemon/populacao.js";
 import { avisar, estado } from "./estado.js";
 import { t } from "./i18n.js";
@@ -154,12 +155,15 @@ function snapMonNoCorpo(corpo, ator, dt = 0) {
   ator.nadando = !!corpo.nadando;
   ator.vx = movendo ? corpo.vx || 0 : 0;
   ator.vy = movendo ? corpo.vy || 0 : 0;
-  ator.vz = 0;
+  // Mantém vz do corpo pro scrub do Hop (fasePuloChao).
+  ator.vz = corpo.vz || 0;
   ator.andando = movendo;
   ator.correndo = movendo && !!corpo.correndo;
   if (movendo && dt > 0) ator.animT = (ator.animT || 0) + dt;
   ator._emLutaCampo = false;
   ator._simbioseFreeze = true;
+  // Visual depois do snap: pouso no mesmo frame não fica com peY de Hop no chão.
+  tickVisual(ator, 0, relogioPokemon());
   if (ator.path) ator.path = null;
   if (ator.nav) resetarNav(ator);
 }

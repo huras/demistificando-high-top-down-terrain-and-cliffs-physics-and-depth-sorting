@@ -643,13 +643,28 @@
 
 .symbiosis-hud__pp {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 160px;
-  padding: 3px 8px;
-  border-radius: 999px;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 168px;
+  padding: 5px 8px;
+  border-radius: 12px;
   background: color-mix(in srgb, #0f172a 68%, transparent);
   pointer-events: none;
+}
+
+.symbiosis-hud__pp-linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.symbiosis-hud__pp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  flex: 0 0 auto;
+  background: var(--pp-tipo, #9ca3af);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pp-tipo, #9ca3af) 40%, #0f172a);
 }
 
 .symbiosis-hud__pp-bar {
@@ -665,13 +680,23 @@
   height: 100%;
   width: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, #67e8f9, #fde68a);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--pp-tipo, #67e8f9) 75%, white),
+    var(--pp-tipo, #fde68a)
+  );
 }
 
 .symbiosis-hud__pp-num {
   font: 700 10px/1 var(--font);
   color: #e2e8f0;
   white-space: nowrap;
+  min-width: 2.6em;
+  text-align: right;
+}
+
+.symbiosis-hud__pp-linha.is-vazio .symbiosis-hud__pp-num {
+  color: #fca5a5;
 }
 
 .party-combat__action--skills {
