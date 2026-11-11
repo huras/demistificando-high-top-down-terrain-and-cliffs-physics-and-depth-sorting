@@ -462,8 +462,15 @@ function integrarRecuo(ator, dt) {
     dt -= gasto;
     if (dt <= 1e-6 || ator.recuoTrava > 0) return;
   }
-  const dur = ator.recuoDur || ator.recuoRestante;
-  const antes = ator.recuoRestante;
+  const antes = ator.recuoRestante || 0;
+  if (antes <= 0) {
+    ator.recuoRestante = 0;
+    ator.recuoTrava = 0;
+    ator.vx = 0;
+    ator.vy = 0;
+    return;
+  }
+  const dur = Math.max(1e-4, ator.recuoDur || antes);
   const depois = Math.max(0, antes - dt);
   const u0 = 1 - antes / dur;
   const u1 = 1 - depois / dur;
@@ -640,7 +647,7 @@ export function tickPassivo(ator, dt, agora) {
     ator.hopLift = Math.max(0, ator.hopLift - dt * 3.2);
   }
   if (ator.iframe > 0) ator.iframe = Math.max(0, ator.iframe - dt);
-  if ((ator.recuoRestante || 0) > 0) integrarRecuo(ator, dt);
+  if ((ator.recuoRestante || 0) > 0 || (ator.recuoTrava || 0) > 0) integrarRecuo(ator, dt);
   else if ((ator.avancoRestante || 0) > 0) integrarAvanco(ator, dt);
   else if (emEsquiva(ator)) integrarEsquiva(ator, dt);
   if (ator.velMulAte > 0 && agora >= ator.velMulAte) {

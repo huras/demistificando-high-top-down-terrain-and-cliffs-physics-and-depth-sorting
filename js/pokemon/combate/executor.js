@@ -698,6 +698,10 @@ function soltarTiro(ator, slot, ang, extra) {
   const longe = travado?.alvo
     ? Math.hypot(travado.alvo.x - ator.x, travado.alvo.y - ator.y) + 1.5
     : 0;
+  let garantir = travado?.alvo || null;
+  // false = pellet lateral do leque; true/undefined = herda travado do turno.
+  if (extra.garantirAlvo === false) garantir = null;
+  else if (extra.garantirAlvo && extra.garantirAlvo !== true) garantir = extra.garantirAlvo;
   soltarProjetil({
     x: ator.x + dirX * 0.4,
     y: ator.y + dirY * 0.4,
@@ -714,7 +718,7 @@ function soltarTiro(ator, slot, ang, extra) {
     forma: def.forma,
     raio: extra.raio || def.raio,
     max: Math.min(ALCANCE_TIRO_MAX, Math.max(alcanceTiro(def), longe)),
-    garantirAlvo: travado?.alvo || null,
+    garantirAlvo: garantir,
     ensaio: !!extra.ensaio,
     arco: !!extra.arco,
     rajada: extra.rajada || 0,
@@ -751,6 +755,9 @@ function soltarLeque(ator, slot, receita) {
   const id = rajadaSeq++;
   const poder = (slot.def.poder || 0) / receita.n;
   const velocidade = receita.vel || slot.def.vel || 14;
+  // Só o pellet central carrega garantirAlvo do turno — os laterais podem
+  // acertar outros na trajetória sem re-travar a resolução do golpe.
+  const meio = angs.length > 0 ? (angs.length - 1) >> 1 : 0;
   for (let i = 0; i < angs.length; i++) {
     const folga = receita.vel ? 0.85 + Math.random() * 0.2 : 1;
     soltarTiro(ator, slot, base + angs[i], {
@@ -764,6 +771,7 @@ function soltarLeque(ator, slot, receita) {
       escala: folhaGolpe(slot.def.key)?.escalaVoo || efeitoDe(slot.def.key)?.orbe?.escala || 0.4,
       folha: slot.def.key,
       raio: receita.amp ? 0.36 : 0.32,
+      garantirAlvo: i === meio,
     });
   }
 }

@@ -5,14 +5,14 @@ import { alturaSobPes } from "../fisica/colisao.js";
 import { invadeDisco } from "../fisica/obstaculos.js";
 import { bloqueioNoTrecho } from "./arenas.js";
 import { dispararGolpeTurno } from "../pokemon/combate/executor.js";
-import { projeteisVivos } from "../pokemon/combate/projeteis.js";
+import { limparProjeteisDoDono, projeteisVivos } from "../pokemon/combate/projeteis.js";
 import { emAvanco, emRecuo, velocidadeDe } from "../pokemon/ator.js";
 import { processarInicioTurno, residualTurno } from "../pokemon/combate/status.js";
 import { RAIO_PROJETIL } from "../pokemon/ia/constantes.js";
 import { limitarArena, paradaDe } from "../pokemon/ia/espaco.js";
 import { notaGolpeTurno, resolverTurno } from "../pokemon/combate/acertoClassico.js";
 import { mapaPp, podeGastarPp } from "../pokemon/pp.js";
-import { emImpacto } from "./impacto.js";
+import { emImpacto, limparImpacto } from "./impacto.js";
 import { CAM_TURNO } from "./cameraTurno.js";
 import { limitarVolumeChrono, volumeChronoAtivo } from "./chrono/volume.js";
 
@@ -25,6 +25,10 @@ const ESPERA_RODADA = 0.28;
 const ESPERA_CORPO_CHRONO = 1.45;
 const ESPERA_CORPO_ARENA = 3.2;
 const ESPERA_SEM_PROGRESSO = 0.55;
+/** Teto: leque multi-hit + cinema não pode segurar o turno pra sempre. */
+const ESPERA_GOLPE_MAX = 3.6;
+/** Teto: volta à formação após knockback em vários alvos. */
+const ESPERA_VOLTAR_MAX = 2.4;
 
 const RECARREGA_DEPOIS = {
   hyperBeam: true,
@@ -62,6 +66,8 @@ let veioDoTeatro = false;
 let efeitosRef = null;
 let distAntesAprox = Infinity;
 let semProgresso = 0;
+let esperaGolpe = 0;
+let esperaVoltar = 0;
 
 function limitarPosicao(quem) {
   if (volumeChronoAtivo()) limitarVolumeChrono(quem);
@@ -281,19 +287,39 @@ export function tickTurnos(dt, agora, efeitos) {
   }
   if (fase === "golpe") {
     if (!disparou) soltar(agora, efeitos);
-    if (ocupado(ator)) return;
-    if (!disparou) return;
-    ator.resultadoTurno = null;
+    esperaGolpe += dt;
+    const travado = ocupado(ator);
+    if (travado && esperaGolpe < ESPERA_GOLPE_MAX) return;
+    if (!disparou) {
+      // Soltar falhou (alvo morto / PP): não prende a fila.
+      if (esperaGolpe < ESPERA_GOLPE_MAX) return;
+      indice += 1;
+      abrirTurno();
+      return;
+    }
+    // Multi-hit / leque: limpa tiros e cinema pra não segurar a fila.
+    limparProjeteisDoDono(ator);
+    limparImpacto();
+    if (ator) {
+      ator.golpeRecRestante = 0;
+      ator.jatoDur = 0;
+      ator.resultadoTurno = null;
+    }
     // Atacante (contato) e quem levou hit/knockback voltam à formação antes do próximo turno.
     if (deveVoltarFormacao()) {
       fase = "voltar";
+      esperaVoltar = 0;
       return;
     }
     comecarTeatro();
     return;
   }
   if (fase === "voltar") {
-    if (passoVoltar(dt)) comecarTeatro();
+    esperaVoltar += dt;
+    if (passoVoltar(dt) || esperaVoltar >= ESPERA_VOLTAR_MAX) {
+      if (esperaVoltar >= ESPERA_VOLTAR_MAX) forcarVoltaFormacao();
+      comecarTeatro();
+    }
     return;
   }
   if (fase === "teatro") {
@@ -505,6 +531,8 @@ function armar(escolhido) {
   disparou = false;
   esperaLinha = 0;
   esperaCorpo = 0;
+  esperaGolpe = 0;
+  esperaVoltar = 0;
   distAntesAprox = Infinity;
   semProgresso = 0;
   const forma = escolhido.def.forma;
@@ -665,6 +693,21 @@ function passoVoltar(dt) {
   return pronto;
 }
 
+/** Snap imediato — evita dead-lock quando knockback em vários alvos trava o path. */
+function forcarVoltaFormacao() {
+  const lista = listaCombate();
+  for (let i = 0; i < lista.length; i++) {
+    const q = lista[i];
+    if (!vivo(q) || !temCasa(q)) continue;
+    q.recuoRestante = 0;
+    q.recuoTrava = 0;
+    q.x = q.casaChronoX;
+    q.y = q.casaChronoY;
+    pousarNoChao(q);
+    pararPasso(q);
+  }
+}
+
 function passoAproximar(dt) {
   if (!slot || !vivo(ator) || !vivo(alvo)) return true;
   const def = slot.def;
@@ -763,6 +806,7 @@ function soltar(agora, efeitos) {
   if (!dispararGolpeTurno(ator, slot, agora, efeitos)) return;
   if (RECARREGA_DEPOIS[slot.def.key]) ator.carregarDepois = true;
   disparou = true;
+  esperaGolpe = 0;
   fase = "golpe";
   ator.vx = 0;
   ator.vy = 0;
@@ -778,7 +822,9 @@ function ocupado(quem) {
   if (emAvanco(quem)) return true;
   const tiros = projeteisVivos();
   for (let i = 0; i < tiros.length; i++) {
-    if (tiros[i].dono === quem) return true;
+    const p = tiros[i];
+    if (!p || !p.viva || p.ensaio) continue;
+    if (p.dono === quem) return true;
   }
   return false;
 }

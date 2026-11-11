@@ -69,6 +69,7 @@ function pertoDoAlvo(projetil) {
  * Inicia o filminho do disparo e acompanha voo → aproximação.
  */
 function projetilVivo(p) {
+  // viva=false ao sair do pool — evita cinema de voo preso em ref stale.
   return !!(p && p.viva && !p.ensaio);
 }
 

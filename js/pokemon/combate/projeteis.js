@@ -150,7 +150,7 @@ export function atualizarProjeteis(dt, candidatos, aoAtingir) {
       p.y = cobertura.y;
       rajada(p.x, p.y, p.z, p.tipo, 4, 0.55);
       nascerImpacto(p);
-      vivos.splice(i, 1);
+      matarProjetil(i);
       continue;
     }
     let bateu = false;
@@ -171,12 +171,38 @@ export function atualizarProjeteis(dt, candidatos, aoAtingir) {
       break;
     }
     const acabou = p.viajou >= p.max || p.z < -2;
-    if (!bateu && acabou && p.garantirAlvo && !p.garantirAlvo.morto) {
-      aoAtingir(p, p.garantirAlvo);
-      bateu = true;
+    // Turno: só força o alvo travado se o resultado ainda não foi gasto.
+    // Leque multi-hit (Ember) já resolve no 1º pellet — os outros não devem
+    // re-filmar impacto nem segurar ocupado() com garantirAlvo stale.
+    if (!bateu && acabou && p.garantirAlvo && !p.garantirAlvo.morto && !p.garantirAlvo.capturado) {
+      const r = p.dono?.resultadoTurno;
+      const precisa =
+        !r ||
+        (!r.gasto && (!r.alvo || r.alvo === p.garantirAlvo));
+      if (precisa) {
+        aoAtingir(p, p.garantirAlvo);
+        bateu = true;
+      }
     }
     if (bateu) nascerImpacto(p);
-    if (bateu || acabou) vivos.splice(i, 1);
+    if (bateu || acabou) matarProjetil(i);
   }
   atualizarImpactos(dt);
+}
+
+function matarProjetil(i) {
+  const p = vivos[i];
+  if (p) p.viva = false;
+  vivos.splice(i, 1);
+}
+
+/** Mata tiros reais do dono (não ensaio). Usado ao fechar a fase de golpe. */
+export function limparProjeteisDoDono(dono) {
+  if (!dono) return;
+  for (let i = vivos.length - 1; i >= 0; i--) {
+    const p = vivos[i];
+    if (!p || p.dono !== dono || p.ensaio) continue;
+    p.viva = false;
+    vivos.splice(i, 1);
+  }
 }
