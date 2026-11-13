@@ -25,7 +25,10 @@ import { folhaGolpe } from "./folhasGolpe.js";
 import { dispararGolpeFx } from "./fx/index.js";
 import {
   aplicarAilmentGolpe,
+  aplicarDanoConfusao,
+  estaConfuso,
   imuneAStatus,
+  limparConfusao,
   limparStatus,
   podeAgir,
   tentarDerreter,
@@ -156,7 +159,11 @@ function aplicarTravado(atacante, alvo, agora, efeitos, travado) {
   alvo.iframeRajada = 0;
   if (alvo.hp > 0) subirFuria(alvo, efeitos, agora);
   if (alvo.hp > 0 && defGolpe?.ailment && dano > 0) {
-    aplicarAilmentGolpe(defGolpe, alvo, efeitos, { secundario: true, modoTurnos: true });
+    aplicarAilmentGolpe(defGolpe, alvo, efeitos, {
+      secundario: true,
+      modoTurnos: true,
+      agora,
+    });
   }
   marcarPose(alvo, "Hurt", agora);
   const recuo = iniciarRecuo(alvo, atacante, dano, agora);
@@ -306,6 +313,7 @@ function aplicarDano(atacante, alvo, poder, tipo, categoria, agora, efeitos, ace
     aplicarAilmentGolpe(def, alvo, efeitos, {
       secundario: true,
       modoTurnos: !!atacante?.resultadoTurno,
+      agora,
     });
   }
   // Party/selvagem: quem bateu. Investigação de tiro ranged (com origem) fica no impactoProjetil.
@@ -403,6 +411,7 @@ function atorMorreu(alvo, agora) {
   alvo.andando = false;
   alvo.furia = false;
   limparStatus(alvo);
+  limparConfusao(alvo);
   alvo.alvo = null;
   alvo.pose = "Idle";
   alvo.poseSeguinte = "";
@@ -484,7 +493,14 @@ function escolhaStatusUtil(prontos, ator, alvo, d) {
       if (delta > 0 && atual >= 4) continue;
       return g;
     }
-    if (def.ailment?.id && !alvo?.status && !imuneAStatus(alvo, def.ailment.id, def)) return g;
+    if (def.ailment?.id) {
+      const ail = def.ailment.id;
+      if (ail === "confusion") {
+        if (!estaConfuso(alvo)) return g;
+      } else if (!alvo?.status && !imuneAStatus(alvo, ail, def)) {
+        return g;
+      }
+    }
   }
   return null;
 }
@@ -875,7 +891,10 @@ function soltarGolpe(ator, slot, alvo, agora, efeitos) {
       let feito = false;
       if (def.debuff) feito = aplicarDebuff(def, ator, alvo, efeitos, agora) || feito;
       if (def.ailment) {
-        aplicarAilment(def, alvo, efeitos, { modoTurnos: !!ator.resultadoTurno });
+        aplicarAilment(def, alvo, efeitos, {
+          modoTurnos: !!ator.resultadoTurno,
+          agora,
+        });
         feito = true;
       }
       if (!feito) {
@@ -1210,6 +1229,14 @@ export function tentarGolpe(ator, agora, efeitos) {
     if (acao.aviso && acao.motivo === "paralysis" && efeitos?.flutuar) {
       efeitos.flutuar(ator, "paralisado", "#facc15");
     }
+    return;
+  }
+  // Tempo real: ~1/3 de chance de se bater quando confuso.
+  if (estaConfuso(ator) && Math.random() < 0.33) {
+    if (efeitos?.flutuar) efeitos.flutuar(ator, "confuso!", "#e9d5ff");
+    marcarPose(ator, "Hurt", agora);
+    aplicarDanoConfusao(ator, efeitos);
+    ator.golpeRecRestante = Math.max(ator.golpeRecRestante || 0, 0.55);
     return;
   }
   const alvo = ator.alvo;

@@ -1,4 +1,7 @@
-/** Status major: sleep, paralysis, poison, burn, freeze. */
+/** Status major: sleep, paralysis, poison, burn, freeze.
+ * Confusão é volátil (coexiste com major) — ver aplicarConfusao. */
+
+import { calcularDano } from "../tipos.js";
 
 export const STATUS = Object.freeze({
   poison: "poison",
@@ -6,6 +9,11 @@ export const STATUS = Object.freeze({
   paralysis: "paralysis",
   sleep: "sleep",
   freeze: "freeze",
+});
+
+/** Id de ailment volátil (não entra em `ator.status`). */
+export const VOLATIL = Object.freeze({
+  confusion: "confusion",
 });
 
 const PO = Object.freeze({
@@ -22,6 +30,7 @@ const COR = Object.freeze({
   burn: "#f97316",
   freeze: "#67e8f9",
   poison: "#a855f7",
+  confusion: "#e9d5ff",
 });
 
 const ROTULO = Object.freeze({
@@ -30,6 +39,7 @@ const ROTULO = Object.freeze({
   burn: "queimado",
   freeze: "congelado",
   poison: "envenenado",
+  confusion: "confuso",
 });
 
 const JA = Object.freeze({
@@ -38,6 +48,7 @@ const JA = Object.freeze({
   burn: "já queimado",
   freeze: "já congelado",
   poison: "já envenenado",
+  confusion: "já confuso",
 });
 
 function temTipo(ator, tipo) {
@@ -86,6 +97,67 @@ export function limparStatus(alvo) {
     alvo.dormindo = 0;
     alvo.sonoNatural = false;
   }
+}
+
+export function estaConfuso(alvo) {
+  if (!alvo) return false;
+  if ((alvo.confusaoTurnos | 0) > 0) return true;
+  const ate = Number(alvo.confusaoAte) || 0;
+  // -1 = armado (ainda não recebeu deadline no tick); >0 = até esse instante.
+  return ate !== 0;
+}
+
+export function limparConfusao(alvo) {
+  if (!alvo) return;
+  alvo.confusaoTurnos = 0;
+  alvo.confusaoAte = 0;
+}
+
+/**
+ * Confusão volátil (2–5 turnos / ~4–8s no tempo real).
+ * @returns {"ok"|"ja"|"falhou"|false}
+ */
+export function aplicarConfusao(alvo, efeitos, opts = {}) {
+  if (!alvo || alvo.morto || alvo.capturado || alvo.hp <= 0) return false;
+  const rng = opts.rng || Math.random;
+  if (estaConfuso(alvo)) {
+    if (efeitos?.flutuar) efeitos.flutuar(alvo, JA.confusion, COR.confusion);
+    return "ja";
+  }
+  const chance = Number.isFinite(opts.chance) ? opts.chance : 100;
+  if (rng() * 100 >= chance) {
+    if (efeitos?.flutuar && opts.mostrarFalha !== false) {
+      efeitos.flutuar(alvo, "falhou", "#94a3b8");
+    }
+    return "falhou";
+  }
+  alvo.confusaoTurnos = 2 + Math.floor(rng() * 4);
+  const agora = Number(opts.agora);
+  // -1 = arma duração no 1º tickStatus (tempo real sem `agora` na aplicação).
+  alvo.confusaoAte = Number.isFinite(agora) ? agora + 4 + rng() * 4 : -1;
+  if (efeitos?.flutuar) efeitos.flutuar(alvo, ROTULO.confusion, COR.confusion);
+  notar(efeitos, { tipo: "status", alvo, status: VOLATIL.confusion, aplicado: true });
+  return "ok";
+}
+
+/** Autohit tipeless (poder 40) — confusão. */
+export function aplicarDanoConfusao(ator, efeitos) {
+  if (!ator || ator.morto || ator.hp <= 0) return 0;
+  const { dano } = calcularDano(ator, ator, 40, "typeless", "physical");
+  const hit = Math.max(1, dano | 0);
+  ator.hp = Math.max(0, ator.hp - hit);
+  if (efeitos?.flutuar) efeitos.flutuar(ator, String(hit), COR.confusion);
+  notar(efeitos, { tipo: "dano", alvo: ator, dano: hit, efet: 1, confusao: true });
+  return hit;
+}
+
+function tickFimConfusao(ator, efeitos) {
+  if (!estaConfuso(ator)) return;
+  ator.confusaoTurnos = Math.max(0, (ator.confusaoTurnos | 0) - 1);
+  if ((ator.confusaoTurnos | 0) > 0) return;
+  limparConfusao(ator);
+  if (efeitos?.flutuar) efeitos.flutuar(ator, "sã", COR.confusion);
+  notar(efeitos, { tipo: "status", alvo: ator, status: "snap", aplicado: false });
 }
 
 /**
@@ -145,6 +217,15 @@ export function aplicarStatus(alvo, id, efeitos, opts = {}) {
 export function aplicarAilmentGolpe(def, alvo, efeitos, opts = {}) {
   const a = def?.ailment;
   if (!a?.id || !alvo) return false;
+  if (a.id === VOLATIL.confusion || a.id === "confusion") {
+    const r = aplicarConfusao(alvo, efeitos, {
+      chance: Number.isFinite(a.chance) ? a.chance : 100,
+      rng: opts.rng,
+      agora: opts.agora,
+      mostrarFalha: opts.secundario ? false : true,
+    });
+    return r === "ok" || r === "ja" || r === "falhou";
+  }
   if (!STATUS[a.id]) return false;
   const r = aplicarStatus(alvo, a.id, efeitos, {
     def,
@@ -208,7 +289,11 @@ function danoResidual(ator, fracao, efeitos, cor, rotulo) {
 
 /** Residual de fim de turno (1/8 poison, 1/16 burn). */
 export function residualTurno(ator, efeitos) {
-  if (!ator || ator.morto || ator.hp <= 0) return 0;
+  if (!ator || ator.morto || ator.hp <= 0) {
+    limparConfusao(ator);
+    return 0;
+  }
+  tickFimConfusao(ator, efeitos);
   if (ator.status === STATUS.poison) return danoResidual(ator, 1 / 8, efeitos, COR.poison, "poison");
   if (ator.status === STATUS.burn) return danoResidual(ator, 1 / 16, efeitos, COR.burn, "burn");
   return 0;
@@ -260,6 +345,22 @@ export function processarInicioTurno(ator, efeitos, rng = Math.random) {
     return { pulou: true, motivo: "paralysis" };
   }
 
+  // Confusão: 50% se machuca e perde o turno.
+  if (estaConfuso(ator)) {
+    if ((ator.confusaoTurnos | 0) <= 0) {
+      limparConfusao(ator);
+      if (efeitos?.flutuar) efeitos.flutuar(ator, "sã", COR.confusion);
+      return { pulou: false };
+    }
+    if (rng() < 0.5) {
+      if (efeitos?.flutuar) efeitos.flutuar(ator, "confuso!", COR.confusion);
+      aplicarDanoConfusao(ator, efeitos);
+      // Duração cai no residualTurno (evita tick duplo no mesmo turno).
+      notar(efeitos, { tipo: "status", alvo: ator, status: VOLATIL.confusion, skip: true });
+      return { pulou: true, motivo: "confusion" };
+    }
+  }
+
   return { pulou: false };
 }
 
@@ -268,8 +369,19 @@ export function processarInicioTurno(ator, efeitos, rng = Math.random) {
  * @param {"real"|"turnos"} modo
  */
 export function tickStatus(ator, agora, efeitos, modo = "real") {
-  if (!ator || ator.morto || ator.capturado || ator.hp <= 0) return;
+  if (!ator || ator.morto || ator.capturado || ator.hp <= 0) {
+    limparConfusao(ator);
+    return;
+  }
   if (modo === "turnos") return;
+
+  if (estaConfuso(ator)) {
+    if (ator.confusaoAte < 0) ator.confusaoAte = agora + 5 + Math.random() * 3;
+    else if ((ator.confusaoAte || 0) > 0 && agora >= ator.confusaoAte) {
+      limparConfusao(ator);
+      if (efeitos?.flutuar) efeitos.flutuar(ator, "sã", COR.confusion);
+    }
+  }
 
   if (ator.status === STATUS.sleep) {
     if ((ator.dormindo || 0) <= 0) {

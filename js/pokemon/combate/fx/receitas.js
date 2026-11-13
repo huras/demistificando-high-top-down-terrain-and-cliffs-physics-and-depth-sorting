@@ -3,7 +3,7 @@
 import { efeitoDe, idEfeito } from "../../../efeitos/catalogo.js";
 import { PadraoFeixe, PadraoRaio, PadraoThunderWave } from "./padroes/feixe.js";
 import { PadraoInvestida, PadraoScratch } from "./padroes/melee.js";
-import { PadraoCastRanged, PadraoPistola, PadraoSwift } from "./padroes/ranged.js";
+import { PadraoAneis, PadraoCastRanged, PadraoPistola, PadraoSwift } from "./padroes/ranged.js";
 import { PadraoStatus } from "./padroes/status.js";
 
 /**
@@ -27,6 +27,16 @@ function receitaDoEfeito(ef) {
       if (ef.visual === "estrela" || ef.id === "swift") {
         return { criar: () => new PadraoSwift(), folha };
       }
+      if (ef.visual === "anel" || ef.id === "supersonic" || ef.id === "confuse-ray") {
+        return {
+          criar: () => new PadraoAneis(),
+          opts: {
+            n: ef.aneis?.n || 5,
+            intervalo: ef.aneis?.intervalo || 0.1,
+            vel: ef.aneis?.vel || 11,
+          },
+        };
+      }
       if (ef.visual === "orbe" || ef.visual === "faisca" || ef.visual === "semente" || ef.id === "water-gun") {
         return { criar: () => new PadraoPistola(), folha };
       }
@@ -41,12 +51,31 @@ function receitaDoEfeito(ef) {
         opts: { cone: ef.cone || ef.status, status: ef.status },
         folha: "",
       };
+    case "aneis":
+      return {
+        criar: () => new PadraoAneis(),
+        opts: {
+          n: ef.aneis?.n || 5,
+          intervalo: ef.aneis?.intervalo || 0.1,
+          vel: ef.aneis?.vel || 11,
+        },
+      };
     case "status":
       if (ef.id === "thunder-wave" || ef.status?.variante === "thunder-wave") {
         return {
           criar: () => new PadraoThunderWave(),
           opts: { cone: ef.cone || ef.status },
           folha: "",
+        };
+      }
+      if (ef.status?.variante === "aneis" || ef.id === "supersonic") {
+        return {
+          criar: () => new PadraoAneis(),
+          opts: {
+            n: ef.aneis?.n || ef.status?.n || 5,
+            intervalo: ef.aneis?.intervalo || 0.1,
+            vel: ef.aneis?.vel || 11,
+          },
         };
       }
       return {
@@ -101,6 +130,8 @@ const POR_CHAVE = {
     },
   },
   willOWisp: { criar: () => new PadraoStatus(), opts: { variante: "burn", alcance: 6 } },
+  supersonic: { criar: () => new PadraoAneis(), opts: { n: 5, intervalo: 0.1, vel: 11 } },
+  confuseRay: { criar: () => new PadraoAneis(), opts: { n: 4, intervalo: 0.12, vel: 10 } },
   solarBeam: { criar: () => new PadraoFeixe(), opts: {} },
   hyperBeam: { criar: () => new PadraoFeixe(), opts: {} },
   waterPulse: { criar: () => new PadraoFeixe(), opts: {} },
@@ -131,6 +162,9 @@ export function receitaFx(def) {
   if (POR_CHAVE[def.key]) return POR_CHAVE[def.key];
   if (def.categoria === "status" || (def.poder || 0) <= 0) {
     const ail = def.ailment?.id;
+    if (ail === "confusion") {
+      return { criar: () => new PadraoAneis(), opts: { n: 4, intervalo: 0.11, vel: 10 } };
+    }
     if (ail === "poison" || ail === "sleep" || ail === "paralysis" || ail === "burn" || ail === "freeze") {
       return { criar: () => new PadraoStatus(), opts: { variante: ail } };
     }

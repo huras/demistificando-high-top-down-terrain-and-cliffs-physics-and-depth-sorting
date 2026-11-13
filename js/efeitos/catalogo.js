@@ -63,6 +63,9 @@ const DEFAULTS = {
     "thunder-wave": "thunder-wave",
     willOWisp: "will-o-wisp",
     "will-o-wisp": "will-o-wisp",
+    supersonic: "supersonic",
+    confuseRay: "confuse-ray",
+    "confuse-ray": "confuse-ray",
   },
   efeitos: {
     ember: {
@@ -482,6 +485,24 @@ const DEFAULTS = {
       kind: "status",
       elemento: "fire",
       status: { variante: "burn", alcance: 6 },
+    },
+    supersonic: {
+      id: "supersonic",
+      nome: "Supersonic",
+      kind: "aneis",
+      elemento: "normal",
+      visual: "anel",
+      aneis: { n: 5, intervalo: 0.1, vel: 11 },
+      folha: null,
+    },
+    "confuse-ray": {
+      id: "confuse-ray",
+      nome: "Confuse Ray",
+      kind: "aneis",
+      elemento: "ghost",
+      visual: "anel",
+      aneis: { n: 4, intervalo: 0.12, vel: 10 },
+      folha: null,
     },
     "leech-seed": {
       id: "leech-seed",

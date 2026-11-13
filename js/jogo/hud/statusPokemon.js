@@ -18,7 +18,7 @@ import {
 import { listaParty } from "../../pokemon/party.js";
 import { progressoExp } from "../../pokemon/experiencia.js";
 import { COR_TIPO, multiplicadorEstagio } from "../../pokemon/tipos.js";
-import { rotuloStatus } from "../../pokemon/combate/status.js";
+import { estaConfuso, rotuloStatus } from "../../pokemon/combate/status.js";
 import {
   contar,
   estado,
@@ -401,15 +401,15 @@ function patchVivos(ator) {
   if (refs.expFill) refs.expFill.style.width = `${pctExp}%`;
   if (refs.expNum) refs.expNum.textContent = `${pctExp}%`;
 
-  const ailmentTxt = ator.status
-    ? rotuloStatus(ator.status)
-    : ator.morto || ator.hp <= 0
-      ? "desmaiado"
-      : "";
+  const major = ator.status ? rotuloStatus(ator.status) : "";
+  const confuso = estaConfuso(ator);
+  let ailmentTxt = major;
+  if (confuso) ailmentTxt = major ? `${major} · confuso` : "confuso";
+  if (!ailmentTxt && (ator.morto || ator.hp <= 0)) ailmentTxt = "desmaiado";
   if (refs.ailment) {
     refs.ailment.hidden = !ailmentTxt;
     refs.ailment.textContent = ailmentTxt;
-    refs.ailment.classList.toggle("is-faint", !ator.status && !!(ator.morto || ator.hp <= 0));
+    refs.ailment.classList.toggle("is-faint", !ator.status && !confuso && !!(ator.morto || ator.hp <= 0));
   }
 
   for (let i = 0; i < STATS.length; i++) {

@@ -1,7 +1,7 @@
 /** Precisão da segunda à quarta geração. Sem comando de esquiva. */
 
 import { calcularDano, efetividade } from "../tipos.js";
-import { imuneAStatus } from "./status.js";
+import { estaConfuso, imuneAStatus } from "./status.js";
 
 /** Estágio −6..+6. Positivo (3+n)/3, negativo 3/(3−n). */
 export function multiplicadorPrecisao(estagio) {
@@ -69,10 +69,14 @@ function notaStatus(def, alvo) {
     }
   }
   const ail = def?.ailment?.id;
-  if (ail && alvo && !alvo.status && !imuneAStatus(alvo, ail, def)) {
-    const peso =
-      ail === "sleep" ? 48 : ail === "freeze" ? 42 : ail === "paralysis" ? 38 : ail === "burn" ? 36 : 35;
-    nota = Math.max(nota, peso);
+  if (ail && alvo && !imuneAStatus(alvo, ail, def)) {
+    if (ail === "confusion") {
+      if (!estaConfuso(alvo)) nota = Math.max(nota, 40);
+    } else if (!alvo.status) {
+      const peso =
+        ail === "sleep" ? 48 : ail === "freeze" ? 42 : ail === "paralysis" ? 38 : ail === "burn" ? 36 : 35;
+      nota = Math.max(nota, peso);
+    }
   }
   return nota;
 }

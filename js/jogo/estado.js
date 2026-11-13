@@ -24,7 +24,11 @@ import { hidratarPlot, serializarPlot } from "../wild/plots.js";
 import { criarAtor } from "../pokemon/ator.js";
 import { especie } from "../pokemon/dados.js";
 import { restaurarPp } from "../pokemon/pp.js";
-import { limparStatus } from "../pokemon/combate/status.js";
+import {
+  estaConfuso,
+  limparConfusao,
+  limparStatus,
+} from "../pokemon/combate/status.js";
 import { obterTreinador } from "../pokemon/sistema.js";
 import { hidratarCampo, idsRemovidos, reaplicarCarregados, serializarCampo } from "../campo/estadoProps.js";
 import {
@@ -479,7 +483,8 @@ export function remedioAjuda(tipo, key, ator) {
   if (ator.morto || ator.hp <= 0) return false;
   if (efeito.curaHp || efeito.curaFrac) return ator.hp < ator.hpMax;
   if (efeito.pp) return true;
-  if (efeito.cura === "all") return !!ator.status;
+  if (efeito.cura === "all") return !!ator.status || estaConfuso(ator);
+  if (efeito.cura === "confusion") return estaConfuso(ator);
   if (efeito.cura) return ator.status === efeito.cura;
   return false;
 }
@@ -510,8 +515,17 @@ export function aplicarEfeito(ator, efeito) {
     restaurarPp(ator, efeito.pp);
     ok = true;
   }
-  if (efeito.cura === "all" && ator.status) {
-    limparStatus(ator);
+  if (efeito.cura === "all") {
+    if (ator.status) {
+      limparStatus(ator);
+      ok = true;
+    }
+    if (estaConfuso(ator)) {
+      limparConfusao(ator);
+      ok = true;
+    }
+  } else if (efeito.cura === "confusion" && estaConfuso(ator)) {
+    limparConfusao(ator);
     ok = true;
   } else if (efeito.cura && ator.status === efeito.cura) {
     limparStatus(ator);

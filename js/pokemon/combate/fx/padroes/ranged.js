@@ -15,6 +15,82 @@ function elfDoPadrao(def) {
   };
 }
 
+/**
+ * Supersonic clichê: anéis (círculos) em sequência voando até o alvo.
+ * Usa Ring_01/02 do atlas elemental — sem folha de sprite dedicada.
+ */
+export class PadraoAneis extends PadraoBase {
+  iniciar(origem, alvo, def, elemento, opts = {}) {
+    super.iniciar(origem, alvo, def, elemento, opts);
+    this.n = opts.n > 0 ? opts.n | 0 : 5;
+    this.intervalo = opts.intervalo > 0 ? opts.intervalo : 0.1;
+    this.vel = opts.vel > 0 ? opts.vel : 11;
+    this.duracao = 0.55 + this.n * this.intervalo;
+    this.lancados = 0;
+    this.prox = 0;
+    const dx = this.mx - origem.x;
+    const dy = this.my - origem.y;
+    const len = Math.hypot(dx, dy) || 1;
+    this.dirX = dx / len;
+    this.dirY = dy / len;
+    this.lancarAnel(0);
+    this.lancados = 1;
+    this.prox = this.intervalo;
+  }
+
+  lancarAnel(idx) {
+    const a = this.origem;
+    if (!a || !this.elemento) return;
+    const z = this.peito(a);
+    const el = this.elemento;
+    const folha = idx % 2 ? "elf:Ring_02" : "elf:Ring_01";
+    const tam = (0.48 + idx * 0.06) * this.escala;
+    // Anel principal (disco oco via textura Ring_*).
+    emitir({
+      x: a.x + this.dirX * 0.45,
+      y: a.y + this.dirY * 0.45,
+      z: z + 0.05,
+      vx: this.dirX * this.vel,
+      vy: this.dirY * this.vel,
+      vz: 0.05,
+      cor: idx % 2 ? el.secundaria || "#c4b5fd" : el.nucleo || "#e9d5ff",
+      vida: 0.62,
+      tam,
+      modo: "poeira",
+      folha,
+      drag: 0.998,
+      grav: 0,
+    });
+    // Halo interno mais claro — lê como “círculo” clássico.
+    emitir({
+      x: a.x + this.dirX * 0.45,
+      y: a.y + this.dirY * 0.45,
+      z: z + 0.08,
+      vx: this.dirX * this.vel * 0.98,
+      vy: this.dirY * this.vel * 0.98,
+      vz: 0.08,
+      cor: "#ffffff",
+      vida: 0.5,
+      tam: tam * 0.55,
+      modo: "poeira",
+      folha: "elf:Ring_01",
+      drag: 0.998,
+      grav: 0,
+    });
+  }
+
+  atualizar(dt) {
+    if (!this.ativo) return;
+    this.tempo += dt;
+    while (this.lancados < this.n && this.tempo >= this.prox) {
+      this.lancarAnel(this.lancados);
+      this.lancados += 1;
+      this.prox += this.intervalo;
+    }
+    if (this.tempo >= this.duracao) this.encerrar();
+  }
+}
+
 /** Cast ranged — ki burst + trail hint (projéteis já levam folha). */
 export class PadraoCastRanged extends PadraoBase {
   iniciar(origem, alvo, def, elemento, opts = {}) {

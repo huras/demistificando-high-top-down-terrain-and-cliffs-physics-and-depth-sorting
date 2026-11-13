@@ -178,6 +178,8 @@ export function criarAtor(opts) {
     estagioAte: Object.create(null),
     status: null,
     statusTurnos: 0,
+    confusaoTurnos: 0,
+    confusaoAte: 0,
     venenoAte: 0,
     queimaAte: 0,
     geloAte: 0,
