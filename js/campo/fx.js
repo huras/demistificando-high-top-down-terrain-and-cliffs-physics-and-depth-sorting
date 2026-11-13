@@ -9,7 +9,9 @@ import { alturaEm } from "../mundo/altura.js";
 import { presetCampo } from "../particulas/catalogo.js";
 import { carregarFolhasGolpe, FOLHAS, texturaFolha } from "../pokemon/combate/folhasGolpe.js";
 import { geometriaNoPe, poseCartao, pivoDoProp } from "../render/3d/billboard/indice.js";
+import { troncoCarregado } from "../render/3d/troncoArvore3d.js";
 import { FASE, listarFase } from "./estadoProps.js";
+import { imagemCopa } from "./visualCopa.js";
 
 const CAP_QUEDA = 8;
 const CAP_PARTICULA = 96;
@@ -389,11 +391,13 @@ export function criarFxCampo() {
         continue;
       }
       const prop = caindo[i];
-      const img = (prop.sprite && atlas?.sprites?.[prop.sprite]) || atlas?.arvore || null;
-      if (!img) {
+      const base = (prop.sprite && atlas?.sprites?.[prop.sprite]) || atlas?.arvore || null;
+      if (!base) {
         mesh.visible = false;
         continue;
       }
+      // Com tronco mesh: cai só a copa; o stump fica no InstancedMesh.
+      const img = troncoCarregado() ? imagemCopa(base) : base;
       const mat = materiais[i];
       if (mat.userData.img !== img) {
         mat.map?.dispose();
@@ -403,18 +407,18 @@ export function criarFxCampo() {
       }
       const pw = img.naturalWidth || img.width || TILE;
       const ph = img.naturalHeight || img.height || TILE;
-      const pivo = pivoDoProp(img, prop.sprite);
+      const pivo = pivoDoProp(base, prop.sprite);
       const t = Math.min(1, Math.max(0, (Date.now() - (prop.inicioMs || 0)) / QUEDA_MS));
       const curva = t * t * t;
       const u = t <= 0.42 ? 0 : (t - 0.42) / 0.58;
       const fade = 1 - u * u * (3 - 2 * u);
-      const base = alturaEm(Math.floor(prop.x), Math.floor(prop.y));
+      const solo = alturaEm(Math.floor(prop.x), Math.floor(prop.y));
       mesh.geometry = geoComPivo(pivo);
       mesh.visible = true;
       const folga = 0.05;
       poseCartao(mesh, {
         x: prop.x + Math.sin(yaw) * folga,
-        y: base * ALTURA_BLOCO,
+        y: solo * ALTURA_BLOCO,
         z: prop.y + Math.cos(yaw) * folga,
         largura: (pw / TILE) * VEG_ARVORE_ESCALA,
         altura: (ph / TILE) * VEG_ARVORE_ESCALA,

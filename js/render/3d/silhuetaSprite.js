@@ -99,6 +99,7 @@ export function criarMalhaSilhueta(mapa, cor = COR_SILHUETA_JOGADOR) {
     toneMapped: false,
     side: THREE.FrontSide,
   });
+  material.userData.ignorarFadeParede = true;
   aplicarMascaraSilhueta(material);
   aplicarLuzBillboard(material, FOLGA_SILHUETA);
   testarStencil(material, STENCIL_SOLIDO);

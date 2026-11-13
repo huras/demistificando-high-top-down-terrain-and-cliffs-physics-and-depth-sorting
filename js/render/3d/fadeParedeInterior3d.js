@@ -1,10 +1,11 @@
 /**
- * Paredes entre a câmera e o jogador/party ficam “transparentes” via
+ * Paredes/detalhes entre a câmera e o jogador/party ficam “transparentes” via
  * screen-door dither (descarta fragmentos). Barato, estável, sem sort
  * de transparent no batch de penhasco — padrão BOTW/AAA de oclusão local.
  *
  * Ativo em: bolso de santuário elemental + overhang/caverna (ar interno).
- * Chrono outdoor: off por padrão (`CHRONO.FADE_ATIVO`); câmera lateral basta.
+ * Chrono outdoor (`CHRONO.FADE_ATIVO`): cunha câmera→linha + disco por lutador
+ * pra mato/palmeira não tapar sprite na batalha Paper Mario.
  */
 import * as THREE from "three";
 import {
@@ -24,7 +25,7 @@ import { pokemonDeployado } from "../../pokemon/party.js";
 const MAX_FOCOS = FADE_PAREDE_INTERIOR_FOCOS | 4;
 const MARCA = Symbol("fadeParedeInterior");
 /** Bump quando o GLSL do fade muda — re-hook em materiais já patchados. */
-const VERSAO_FADE = 3;
+const VERSAO_FADE = 4;
 
 const _dir = new THREE.Vector3();
 const _focosScratch = [];
@@ -105,7 +106,7 @@ bool fadeCobreFoco(vec3 foco) {
   return distFrag < distFoco - 0.08;
 }
 
-// fade-chrono-v3 — cunha câmera → linha party↔foe (palmas na frente somem).
+// fade-chrono-v4 — cunha câmera → linha party↔foe + disco por lutador.
 bool fadeCobreCorredorChrono() {
   vec3 A = uFadeLinhaA;
   vec3 B = uFadeLinhaB;
@@ -137,24 +138,27 @@ bool fadeCobreCorredorChrono() {
   float lat = length(toFrag - toCamN * along);
   // Mais largo perto da câmera — cartão de palmeira é largo.
   float u = clamp(along / distCam, 0.0, 1.0);
-  float meia = uFadeMeiaLargura * mix(1.0, 2.15, u);
+  float meia = uFadeMeiaLargura * mix(1.0, 2.35, u);
   return lat <= meia;
+}
+
+bool fadeCobreAlgumFoco() {
+  if (uFadeParedeN <= 0) return false;
+  for (int i = 0; i < ${MAX_FOCOS}; i++) {
+    if (i >= uFadeParedeN) break;
+    if (fadeCobreFoco(uFadeParedeFocos[i])) return true;
+  }
+  return false;
 }
 
 void aplicarFadeParedeInterior() {
   if (uFadeParedeAtivo < 0.5) return;
   bool cobre = false;
   if (uFadeChronoModo > 0.5) {
-    cobre = fadeCobreCorredorChrono();
+    // Corredor da luta + disco em cada sprite (mato ao lado ainda tapa).
+    cobre = fadeCobreCorredorChrono() || fadeCobreAlgumFoco();
   } else {
-    if (uFadeParedeN <= 0) return;
-    for (int i = 0; i < ${MAX_FOCOS}; i++) {
-      if (i >= uFadeParedeN) break;
-      if (fadeCobreFoco(uFadeParedeFocos[i])) {
-        cobre = true;
-        break;
-      }
-    }
+    cobre = fadeCobreAlgumFoco();
   }
   if (!cobre) return;
   float limiar = fadeBayer4(gl_FragCoord.xy);
@@ -211,6 +215,7 @@ function ligarUniforms(shader) {
  */
 export function aplicarFadeParedeInterior(material) {
   if (!material) return material;
+  if (material.userData?.ignorarFadeParede) return material;
   if (material[MARCA] === VERSAO_FADE) return material;
   const anterior = material.onBeforeCompile;
   const chaveAnterior = material.customProgramCacheKey;
@@ -219,7 +224,7 @@ export function aplicarFadeParedeInterior(material) {
     if (anterior) anterior.call(material, shader, renderer);
     ligarUniforms(shader);
     // Já na versão atual do GLSL.
-    if (shader.fragmentShader.includes("fade-chrono-v3")) return;
+    if (shader.fragmentShader.includes("fade-chrono-v4")) return;
     if (!shader.vertexShader.includes("vFadeMundo")) {
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", `#include <common>\n${VERT_VAR}`)
@@ -249,7 +254,7 @@ export function aplicarFadeParedeInterior(material) {
   };
   material.customProgramCacheKey = function chaveFadeParede() {
     const base = typeof chaveAnterior === "function" ? chaveAnterior.call(this) : "";
-    return `${base}|fade-parede-interior|chrono-corredor-v${VERSAO_FADE}`;
+    return `${base}|fade-parede-interior|chrono-corredor-foco-v${VERSAO_FADE}`;
   };
   material.needsUpdate = true;
   return material;
@@ -371,6 +376,33 @@ export function tickFadeParedeInterior(corpo, camera) {
       _linhaB.set(a.x + (lx / llen) * 1.2, y, a.y + (lz / llen) * 1.2);
     }
 
+    // Lutadores primeiro — MAX_FOCOS não pode dropar mon por causa do treinador.
+    _focosScratch.length = 0;
+    const aliados = sessChrono.aliados;
+    if (aliados) {
+      for (let i = 0; i < aliados.length; i++) empurrarFoco(_focosScratch, aliados[i]);
+    }
+    const foes = sessChrono.foes;
+    if (foes) {
+      for (let i = 0; i < foes.length; i++) empurrarFoco(_focosScratch, foes[i]);
+    }
+    if (corpo) {
+      empurrarFoco(_focosScratch, {
+        x: corpo.x,
+        y: corpo.y,
+        elevacao: corpo.elevacao ?? corpo.z,
+        hopLift: corpo.hopLift,
+        morto: false,
+        capturado: false,
+      });
+    }
+    const nFocos = Math.min(MAX_FOCOS, _focosScratch.length);
+    const arrFocos = uniformsFade.uFadeParedeFocos.value;
+    for (let i = 0; i < nFocos; i++) {
+      const f = _focosScratch[i];
+      arrFocos[i].set(f.x, f.y, f.z);
+    }
+
     uniformsFade.uFadeChronoModo.value = 1;
     uniformsFade.uFadeLinhaA.value.copy(_linhaA);
     uniformsFade.uFadeLinhaB.value.copy(_linhaB);
@@ -379,7 +411,8 @@ export function tickFadeParedeInterior(corpo, camera) {
       (CHRONO.FADE_DELTA_Y ?? 0.55) * ALTURA_BLOCO;
     uniformsFade.uFadeMeiaLargura.value = CHRONO.FADE_MEIA_LARGURA ?? 3.4;
     uniformsFade.uFadeFolgaLinha.value = CHRONO.FADE_FOLGA_LINHA ?? 1.4;
-    uniformsFade.uFadeParedeN.value = 0;
+    uniformsFade.uFadeParedeRaio.value = CHRONO.FADE_RAIO_FOCO ?? 5.5;
+    uniformsFade.uFadeParedeN.value = nFocos;
     return;
   }
 
@@ -414,16 +447,80 @@ export function limparFadeParedeInterior() {
   uniformsFade.uFadeChronoModo.value = 0;
 }
 
-/** Reaplica fade vN em materiais já vivos na cena (Chrono / hot-reload). */
+/** Nomes de mesh/grupo que nunca devem receber dither de oclusão. */
+const RE_ATOR_FADE = /^(pokemon-|personagem|ator-|npc:|silhueta)/i;
+
+function listaMateriais(obj) {
+  const mats = obj?.material;
+  if (!mats) return null;
+  return Array.isArray(mats) ? mats : [mats];
+}
+
+function ehMeshAtor(obj) {
+  if (!obj) return false;
+  if (RE_ATOR_FADE.test(obj.name || "")) return true;
+  const mats = listaMateriais(obj);
+  if (!mats) return false;
+  for (let i = 0; i < mats.length; i++) {
+    if (mats[i]?.userData?.ignorarFadeParede) return true;
+  }
+  return false;
+}
+
+/**
+ * Tira o discard do fade de um material que foi patchado por engano
+ * (ex.: sync na scene inteira pegou cartão de Pokémon).
+ */
+function removerFadeDoMaterial(material) {
+  if (!material) return;
+  material.userData.ignorarFadeParede = true;
+  if (!material[MARCA]) return;
+  const anterior = material.onBeforeCompile;
+  const chaveAnterior = material.customProgramCacheKey;
+  material.onBeforeCompile = (shader, renderer) => {
+    if (anterior) anterior.call(material, shader, renderer);
+    if (!shader.fragmentShader.includes("aplicarFadeParedeInterior();")) return;
+    shader.fragmentShader = shader.fragmentShader
+      .split("aplicarFadeParedeInterior();\n")
+      .join("")
+      .split("aplicarFadeParedeInterior();")
+      .join("");
+  };
+  material.customProgramCacheKey = function chaveSemFadeAtor() {
+    const base = typeof chaveAnterior === "function" ? chaveAnterior.call(this) : "";
+    return `${base}|sem-fade-ator`;
+  };
+  material[MARCA] = 0;
+  material.needsUpdate = true;
+}
+
+/**
+ * Tira fade de cartões de ator (Pokémon/player/NPC) sob `raiz`.
+ * Útil depois de um sync antigo que patchou a scene inteira.
+ */
+export function limparFadeParedeEmAtores(raiz) {
+  if (!raiz?.traverse) return;
+  raiz.traverse((obj) => {
+    if (!ehMeshAtor(obj)) return;
+    const mats = listaMateriais(obj);
+    if (!mats) return;
+    for (let i = 0; i < mats.length; i++) removerFadeDoMaterial(mats[i]);
+  });
+}
+
+/**
+ * Reaplica fade vN em veg/terreno (Chrono / hot-reload).
+ * Nunca em cartão de Pokémon/personagem/NPC — senão o mon some junto.
+ */
 export function sincronizarFadeParedeNaCena(raiz) {
   if (!raiz?.traverse) return;
   raiz.traverse((obj) => {
-    const mats = obj.material;
+    const mats = listaMateriais(obj);
     if (!mats) return;
-    if (Array.isArray(mats)) {
-      for (let i = 0; i < mats.length; i++) aplicarFadeParedeInterior(mats[i]);
-    } else {
-      aplicarFadeParedeInterior(mats);
+    if (ehMeshAtor(obj)) {
+      for (let i = 0; i < mats.length; i++) removerFadeDoMaterial(mats[i]);
+      return;
     }
+    for (let i = 0; i < mats.length; i++) aplicarFadeParedeInterior(mats[i]);
   });
 }

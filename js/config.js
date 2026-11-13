@@ -596,18 +596,20 @@ export const CHRONO = Object.freeze({
    */
   BILLBOARD_INCLINACAO: 0,
   /**
-   * Screen-door Chrono (cunha câmera→linha). Off: terreno opaco; a câmera lateral
-   * já revela o fight. Interior/santuario usa FADE_PAREDE_INTERIOR_* à parte.
+   * Screen-door Chrono: detalhes entre câmera e lutadores ficam vazados
+   * (cunha + disco por sprite). Interior/santuario usa FADE_PAREDE_INTERIOR_*.
    */
-  FADE_ATIVO: false,
-  /** Fade screen-door: cunha câmera → linha party↔foe (billboards inclusos). */
-  FADE_ALPHA: 0.28,
+  FADE_ATIVO: true,
+  /** Fade screen-door: fração de pixels que permanece (menor = mais transparente). */
+  FADE_ALPHA: 0.22,
   /** Meia-largura na linha de luta (células). Cresce rumo à câmera. */
-  FADE_MEIA_LARGURA: 3.4,
+  FADE_MEIA_LARGURA: 4.2,
   /** Folga além das pontas party/foe ao longo da linha. */
-  FADE_FOLGA_LINHA: 1.4,
+  FADE_FOLGA_LINHA: 1.8,
   /** Chão baixo sob os pés fica opaco; folhas/troncos acima somem. */
-  FADE_DELTA_Y: 0.4,
+  FADE_DELTA_Y: 0.35,
+  /** Raio horizontal (células) em torno de cada lutador/treinador. */
+  FADE_RAIO_FOCO: 5.5,
 });
 
 /**

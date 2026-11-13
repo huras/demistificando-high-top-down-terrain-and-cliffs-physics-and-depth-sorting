@@ -21,6 +21,8 @@ export function criarAtorCartao(mapa, opts = {}) {
     side: THREE.FrontSide,
     color: opts.color ?? 0xffffff,
   });
+  // Fade de oclusão é só em veg/parede — nunca no sprite do mon/player.
+  mat.userData.ignorarFadeParede = true;
   if (opts.fog === false) mat.fog = false;
   if (opts.toneMapped === false) mat.toneMapped = false;
   if (opts.clippingPlanes) {

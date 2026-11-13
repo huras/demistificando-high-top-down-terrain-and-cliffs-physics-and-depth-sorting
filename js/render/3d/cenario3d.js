@@ -66,6 +66,7 @@ import { atualizarDebugForca, criarDebugForca } from "./debugForca.js";
 import { criarVegetacaoBillboard3d } from "./vegetacaoBillboard3d.js";
 import { criarVegetacaoDistante } from "./vegetacaoDistante.js";
 import { criarVegetacaoHorizonte } from "./vegetacaoHorizonte.js";
+import { criarTroncoArvore3d } from "./troncoArvore3d.js";
 import { atualizarVentoVeg } from "./vegetacao/ventoVeg.js";
 import { criarCidadeHorizonte } from "./cidadeHorizonte.js";
 import { criarFxCampo } from "../../campo/fx.js";
@@ -108,6 +109,7 @@ import { marcarCorposCrista } from "./texturasAgua3d.js";
 import { estado as estadoJogo } from "../../jogo/estado.js";
 import { ligarNpc3d, listarNpcsVisiveis, sincronizarNpc3d } from "../../npc/index.js";
 import {
+  limparFadeParedeEmAtores,
   sincronizarFadeParedeNaCena,
   tickFadeParedeInterior,
 } from "./fadeParedeInterior3d.js";
@@ -266,6 +268,7 @@ function aplicarVazioSala(dentro) {
   if (estado.vegetacao?.grupo) estado.vegetacao.grupo.visible = false;
   if (estado.vegetacaoDistante?.grupo) estado.vegetacaoDistante.grupo.visible = false;
   if (estado.vegetacaoHorizonte?.grupo) estado.vegetacaoHorizonte.grupo.visible = false;
+  if (estado.troncoArvore?.grupo) estado.troncoArvore.grupo.visible = false;
   if (estado.cidadeHorizonte?.grupo) estado.cidadeHorizonte.grupo.visible = false;
   if (estado.letrasPlaza?.grupo) estado.letrasPlaza.grupo.visible = false;
   if (estado.letrasArcos?.grupo) estado.letrasArcos.grupo.visible = false;
@@ -407,6 +410,8 @@ export function iniciarCenario3d(canvas, atlas = null) {
   const vegetacaoHorizonte = criarVegetacaoHorizonte();
   scene.add(vegetacaoHorizonte.grupo);
 
+  const troncoArvore = criarTroncoArvore3d(scene);
+
   const fxCampo = criarFxCampo();
   scene.add(fxCampo.grupo);
 
@@ -492,6 +497,7 @@ export function iniciarCenario3d(canvas, atlas = null) {
     vegetacao,
     vegetacaoDistante,
     vegetacaoHorizonte,
+    troncoArvore,
     fxCampo,
     poeiraPasso,
     fxBola,
@@ -569,6 +575,7 @@ export async function aquecerProgramas3d(px = 0, py = 0) {
     estado.vegetacao?.atualizar?.(0, 0);
     estado.vegetacaoDistante?.tick?.(px, py, 0, 0);
     estado.vegetacaoHorizonte?.tick?.(px, py, 0, 0);
+    estado.troncoArvore?.forcar?.(px, py);
     estado.palhaLares?.atualizar?.(px, py);
     estado.bocasCaverna?.atualizar?.(px, py);
     estado.pedrasCaverna?.atualizar?.();
@@ -889,6 +896,7 @@ export function atualizarEDesenhar3d(corpo, dt, atlas, agente = null) {
   estado.vegetacao?.atualizar?.(yaw, inclinacao, mxLod, myLod);
   estado.vegetacaoDistante?.tick?.(mxLod, myLod, yaw, inclinacao);
   estado.vegetacaoHorizonte?.tick?.(mxLod, myLod, yaw, inclinacao);
+  estado.troncoArvore?.atualizar?.(mxLod, myLod);
   estado.palhaLares?.atualizar?.(mxLod, myLod);
   estado.bocasCaverna?.atualizar?.(mxLod, myLod);
   estado.pedrasCaverna?.atualizar?.();
@@ -941,8 +949,12 @@ export function atualizarEDesenhar3d(corpo, dt, atlas, agente = null) {
     estado.personagem.atualizar(corpo, camRender, yaw, inclinacao);
   }
   if (sessaoChronoAtiva()) {
-    if (!fadeChronoSyncFeito && estado.scene) {
-      sincronizarFadeParedeNaCena(estado.scene);
+    if (!fadeChronoSyncFeito) {
+      // Só veg/terreno — nunca a scene inteira (cartões de mon/player).
+      sincronizarFadeParedeNaCena(estado.vegetacao?.grupo);
+      sincronizarFadeParedeNaCena(estado.terreno?.grupo);
+      // Desfaz sync antigo que patchou Pokémon/player por engano.
+      limparFadeParedeEmAtores(estado.scene);
       fadeChronoSyncFeito = true;
     }
   } else {

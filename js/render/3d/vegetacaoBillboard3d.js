@@ -47,6 +47,7 @@ import {
   LIFT_SOLO_ARADO,
   materialSoloArado,
 } from "./soloArado.js";
+import { troncoCarregado } from "./troncoArvore3d.js";
 
 /**
  * Vegetação HD-2D: um InstancedMesh por sprite presente no stream.
@@ -97,8 +98,15 @@ function chaveDe(prop) {
   // Props com malha 3D (ex.: toras HGSS) — stream em edificiosSites.
   if (prop.tipo === "site" && modeloDoPropSite(prop.propId || prop.sprite)) return null;
   if (prop.tipo === "site") return `site:${prop.propId || prop.sprite || "prop"}`;
-  if (prop.tipo === "arvore" && (prop.fase === FASE.TOCO || prop.fase === FASE.CAINDO)) return `toco:${prop.sprite || "arvore"}`;
-  if (prop.tipo === "arvore" && prop.fase === FASE.TOCO_QUEIMADO) return `tocoq:${prop.sprite || "arvore"}`;
+  // Toco/queda: o InstancedMesh do tronco assume o stump quando carregado.
+  if (
+    prop.tipo === "arvore" &&
+    (prop.fase === FASE.TOCO || prop.fase === FASE.CAINDO || prop.fase === FASE.TOCO_QUEIMADO)
+  ) {
+    if (troncoCarregado()) return null;
+    if (prop.fase === FASE.TOCO_QUEIMADO) return `tocoq:${prop.sprite || "arvore"}`;
+    return `toco:${prop.sprite || "arvore"}`;
+  }
   return prop.sprite || prop.tipo || null;
 }
 
@@ -187,6 +195,7 @@ export function criarVegetacaoBillboard3d() {
   let focoX = 0;
   let focoY = 0;
   let quadroBerry = -1;
+  let troncoVisto = false;
 
   const corInst = new THREE.Color();
 
@@ -207,8 +216,12 @@ export function criarVegetacaoBillboard3d() {
     if (prop?.tipo === "site") return imagemDoPropSite(prop.propId || prop.sprite);
     const base = imagemBase(prop);
     if (!base) return null;
-    if (prop.tipo === "arvore" && (prop.fase === FASE.TOCO || prop.fase === FASE.CAINDO)) return imagemToco(base, false);
-    if (prop.tipo === "arvore" && prop.fase === FASE.TOCO_QUEIMADO) return imagemToco(base, true);
+    if (prop.tipo === "arvore" && (prop.fase === FASE.TOCO || prop.fase === FASE.CAINDO)) {
+      return troncoCarregado() ? null : imagemToco(base, false);
+    }
+    if (prop.tipo === "arvore" && prop.fase === FASE.TOCO_QUEIMADO) {
+      return troncoCarregado() ? null : imagemToco(base, true);
+    }
     return base;
   }
 
@@ -770,6 +783,11 @@ export function criarVegetacaoBillboard3d() {
 
   function atualizar(yawCam, inclinacao = 0, px = null, py = null) {
     if (!atlasAtual) return;
+    const troncoPronto = troncoCarregado();
+    if (troncoPronto !== troncoVisto) {
+      troncoVisto = troncoPronto;
+      alturasSujas = true;
+    }
     if (Number.isFinite(px) && Number.isFinite(py)) {
       const dx = px - focoX;
       const dy = py - focoY;
