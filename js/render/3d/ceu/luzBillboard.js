@@ -150,7 +150,8 @@ export const DESEMPATE_POR_DIST = 0.04;
 export const DESEMPATE_DIST_TETO = 2.2;
 /**
  * Details lado a lado (mesma depth de root + billboard) z-fightam na GPU.
- * Colunas pares: +bias; ímpares: 0 — só aproxima, nunca afasta.
+ * Checkerboard no tile (x+z): +bias ou 0 — só aproxima, nunca afasta.
+ * Cobre terraço de ninho (vizinhos em X e em Z no mesmo plano).
  */
 export const DESEMPATE_COLUNA = 0.05;
 
@@ -170,7 +171,7 @@ varying float vFragWorldYColuna;
  *
  * Desempate: só aproxima o cartão preferido (esquerda / baixo na tela);
  * nunca reduz a folga — evita sumir no terreno.
- * Paridade de coluna (details): tiles vizinhos em X não empatam no root.
+ * Paridade checkerboard (details/veg): tiles vizinhos não empatam no root.
  */
 function calcColunaVert() {
   return `
@@ -196,7 +197,10 @@ function calcColunaVert() {
 function calcColunaFrag(folgaTxt, prefTxt, porDistTxt, tetoTxt, colunaTxt) {
   const biasColuna =
     colunaTxt && colunaTxt !== "0.0"
-      ? `float paridadeColuna = mod(floor(vPivoWorldColuna.x + 1e-4), 2.0);
+      ? `float paridadeColuna = mod(
+    floor(vPivoWorldColuna.x + 1e-4) + floor(vPivoWorldColuna.z + 1e-4),
+    2.0
+  );
   colunaVista.z += paridadeColuna * ${colunaTxt};`
       : "";
   return `

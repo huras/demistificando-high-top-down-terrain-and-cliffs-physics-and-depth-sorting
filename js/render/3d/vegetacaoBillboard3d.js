@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import {
   aplicarLuzBillboard,
+  DESEMPATE_COLUNA,
   FOLGA_CHAO,
   offsetCasterSol,
   yawCartaoSol,
@@ -380,7 +381,8 @@ export function criarVegetacaoBillboard3d() {
       depthWrite: true,
       depthTest: true,
       side: THREE.FrontSide,
-    }), FOLGA_CHAO, { desempateColuna: grama }), { clareia: true });
+    // Toda veg (tufts de ninho, pedras do anel, grama do bioma): root não empata.
+    }), FOLGA_CHAO, { desempateColuna: true }), { clareia: true });
     if (perfilVento) material = aplicarVentoVeg(material, perfilVento);
     else aplicarFadeParedeInterior(material);
     if (grama) {
@@ -566,6 +568,14 @@ export function criarVegetacaoBillboard3d() {
       pz += m.shakeY;
       lift = m.lift * ALTURA_BLOCO;
       rollForca = m.shakeX * 1.8;
+    } else if (
+      !anexado &&
+      (p.tipo === "grama" || p.tipo === "mata" || p.larDecor)
+    ) {
+      // Root do detail: checkerboard empurra profundidade (mapa Y) 0 ou +bias.
+      const paridade =
+        (Math.floor(p.x + 1e-4) + Math.floor(p.y + 1e-4)) & 1;
+      if (paridade) pz += DESEMPATE_COLUNA;
     }
     poseCartao(dummy, {
       x: px,

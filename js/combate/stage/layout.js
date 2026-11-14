@@ -85,6 +85,7 @@ export function aplicarFormacaoMundo(aliados, foes, ox, oy, faceX = 1, faceY = 0
     ator.casaX = wx;
     ator.casaY = wy;
     ator.casaZ = ator.z ?? 0;
+    // Slot de engate (referência). Chrono não teleporta de volta após golpe.
     ator.casaChronoX = wx;
     ator.casaChronoY = wy;
     ator.dirX = dirX;

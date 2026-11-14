@@ -6,7 +6,7 @@ import { invadeDisco } from "../fisica/obstaculos.js";
 import { bloqueioNoTrecho } from "./arenas.js";
 import { dispararGolpeTurno } from "../pokemon/combate/executor.js";
 import { limparProjeteisDoDono, projeteisVivos } from "../pokemon/combate/projeteis.js";
-import { emAvanco, emRecuo, velocidadeDe } from "../pokemon/ator.js";
+import { emAvanco, velocidadeDe } from "../pokemon/ator.js";
 import { processarInicioTurno, residualTurno } from "../pokemon/combate/status.js";
 import { RAIO_PROJETIL } from "../pokemon/ia/constantes.js";
 import { limitarArena, paradaDe } from "../pokemon/ia/espaco.js";
@@ -27,8 +27,6 @@ const ESPERA_CORPO_ARENA = 3.2;
 const ESPERA_SEM_PROGRESSO = 0.55;
 /** Teto: leque multi-hit + cinema não pode segurar o turno pra sempre. */
 const ESPERA_GOLPE_MAX = 3.6;
-/** Teto: volta à formação após knockback em vários alvos. */
-const ESPERA_VOLTAR_MAX = 2.4;
 
 const RECARREGA_DEPOIS = {
   hyperBeam: true,
@@ -67,7 +65,6 @@ let efeitosRef = null;
 let distAntesAprox = Infinity;
 let semProgresso = 0;
 let esperaGolpe = 0;
-let esperaVoltar = 0;
 
 function limitarPosicao(quem) {
   if (volumeChronoAtivo()) limitarVolumeChrono(quem);
@@ -109,7 +106,7 @@ const poseVolta = {
 
 export function enquadramentoTurno() {
   if (modo !== "turnos" || fase === "ocioso") return null;
-  if ((fase === "teatro" || aproximandoCorpo() || fase === "voltar") && esquerda && direita) {
+  if ((fase === "teatro" || aproximandoCorpo()) && esquerda && direita) {
     const a = vivo(ator) ? ator : esquerda;
     const b = vivo(alvo) ? alvo : direita;
     return { tipo: "teatro", a, b };
@@ -305,21 +302,8 @@ export function tickTurnos(dt, agora, efeitos) {
       ator.jatoDur = 0;
       ator.resultadoTurno = null;
     }
-    // Atacante (contato) e quem levou hit/knockback voltam à formação antes do próximo turno.
-    if (deveVoltarFormacao()) {
-      fase = "voltar";
-      esperaVoltar = 0;
-      return;
-    }
+    // Chrono/Paper Mario: posição no campo fica — AoE e multi-tiro usam o lugar atual.
     comecarTeatro();
-    return;
-  }
-  if (fase === "voltar") {
-    esperaVoltar += dt;
-    if (passoVoltar(dt) || esperaVoltar >= ESPERA_VOLTAR_MAX) {
-      if (esperaVoltar >= ESPERA_VOLTAR_MAX) forcarVoltaFormacao();
-      comecarTeatro();
-    }
     return;
   }
   if (fase === "teatro") {
@@ -532,7 +516,6 @@ function armar(escolhido) {
   esperaLinha = 0;
   esperaCorpo = 0;
   esperaGolpe = 0;
-  esperaVoltar = 0;
   distAntesAprox = Infinity;
   semProgresso = 0;
   const forma = escolhido.def.forma;
@@ -550,65 +533,6 @@ function aproximandoCorpo() {
 
 function linhaLivre(de, para) {
   return !bloqueioNoTrecho(de.x, de.y, para.x, para.y, RAIO_PROJETIL);
-}
-
-function temCasa(quem) {
-  return quem && Number.isFinite(quem.casaChronoX) && Number.isFinite(quem.casaChronoY);
-}
-
-function listaCombate() {
-  if (modoGrupo) return aliados.concat(foes);
-  const out = [];
-  if (esquerda) out.push(esquerda);
-  if (direita && direita !== esquerda) out.push(direita);
-  return out;
-}
-
-function foraDeCasa(quem, folga = 0.12) {
-  if (!temCasa(quem)) return false;
-  const dx = quem.casaChronoX - quem.x;
-  const dy = quem.casaChronoY - quem.y;
-  return dx * dx + dy * dy > folga * folga;
-}
-
-function deveVoltarFormacao() {
-  if (corpoDoGolpe(slot?.def) && temCasa(ator)) return true;
-  const lista = listaCombate();
-  for (let i = 0; i < lista.length; i++) {
-    const q = lista[i];
-    if (!vivo(q) || !temCasa(q)) continue;
-    if (emRecuo(q) || foraDeCasa(q)) return true;
-  }
-  return false;
-}
-
-/** Um mon caminha (ou teleporta) de volta ao slot da formação. */
-function passoVoltarUm(quem, dt) {
-  if (!quem || !temCasa(quem)) return true;
-  if (emRecuo(quem)) return false;
-  const tx = quem.casaChronoX;
-  const ty = quem.casaChronoY;
-  const dx = tx - quem.x;
-  const dy = ty - quem.y;
-  const d = Math.hypot(dx, dy);
-  if (d <= 0.12) {
-    quem.x = tx;
-    quem.y = ty;
-    pousarNoChao(quem);
-    pararPasso(quem);
-    return true;
-  }
-  const casa = { x: tx, y: ty, elevacao: quem.elevacao ?? quem.z ?? 0 };
-  if (modoGrupo && trechoComProp(quem, casa, 0.1)) {
-    quem.x = tx;
-    quem.y = ty;
-    pousarNoChao(quem);
-    pararPasso(quem);
-    return true;
-  }
-  const len = d || 1;
-  andar(quem, dx / len, dy / len, dt, d, 1.05);
-  return false;
 }
 
 function raioAtor(quem) {
@@ -680,32 +604,6 @@ function puxarParaContato(quem, para, parada) {
   quem.dirX = dx / d;
   quem.dirY = dy / d;
   pararPasso(quem);
-}
-
-function passoVoltar(dt) {
-  const lista = listaCombate();
-  let pronto = true;
-  for (let i = 0; i < lista.length; i++) {
-    const q = lista[i];
-    if (!vivo(q) || !temCasa(q)) continue;
-    if (!passoVoltarUm(q, dt)) pronto = false;
-  }
-  return pronto;
-}
-
-/** Snap imediato — evita dead-lock quando knockback em vários alvos trava o path. */
-function forcarVoltaFormacao() {
-  const lista = listaCombate();
-  for (let i = 0; i < lista.length; i++) {
-    const q = lista[i];
-    if (!vivo(q) || !temCasa(q)) continue;
-    q.recuoRestante = 0;
-    q.recuoTrava = 0;
-    q.x = q.casaChronoX;
-    q.y = q.casaChronoY;
-    pousarNoChao(q);
-    pararPasso(q);
-  }
 }
 
 function passoAproximar(dt) {

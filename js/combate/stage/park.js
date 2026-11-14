@@ -47,6 +47,7 @@ export function colocarNoSlot(ator, slot) {
   ator.casaX = slot.x;
   ator.casaY = slot.y;
   ator.casaZ = ator.z ?? 0;
+  // Slot de engate — combate Chrono mantém a pose no campo após o golpe.
   ator.casaChronoX = slot.x;
   ator.casaChronoY = slot.y;
   if (slot.dirX != null) ator.dirX = slot.dirX;
