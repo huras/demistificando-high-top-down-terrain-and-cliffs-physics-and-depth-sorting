@@ -161,6 +161,13 @@ export function obterDetalhe() {
   return dados;
 }
 
+/** Invalida planos/cache após mutar detalhe in-place (editores / lab). */
+export function refrescarCachesDetalhe() {
+  revisao += 1;
+  planos.clear();
+  cache.clear();
+}
+
 export async function carregarDetalhe() {
   const res = await fetch("biomas/detalhe.json", { cache: "no-store" });
   if (!res.ok) throw new Error("biomas/detalhe.json");
@@ -533,6 +540,47 @@ function ganhaPegada(x, y, biomaId, forcarBioma = false) {
     }
   }
   return true;
+}
+
+/**
+ * Porta global de grama (FBM + limiar + densidade).
+ * @returns {{ n: number, limiar: number, densidade: number, acima: boolean, passa: boolean } | null}
+ */
+export function amostraPortaGrama(x, y) {
+  const v = valorGrama(x | 0, y | 0);
+  if (!v) return null;
+  const acima = v.n >= v.limiar;
+  const passa = acima && hash2(x | 0, y | 0, v.seed ^ 0x6c078965) <= v.densidade;
+  return { n: v.n, limiar: v.limiar, densidade: v.densidade, acima, passa };
+}
+
+/**
+ * Campo negarGrama[bioma][sprite].
+ * @returns {-1|number} -1 sem spec · 0 abaixo · 0..1 na zona negada
+ */
+export function forcaNegarGramaPreview(biomaId, spriteId, x, y) {
+  const spec = biomaId && spriteId ? dados?.negarGrama?.[biomaId]?.[spriteId] : null;
+  if (!spec) return -1;
+  const campo = campoDe(spec, 0);
+  const n = amostraCampo(x | 0, y | 0, campo);
+  if (n < campo.limiar) return 0;
+  const faixa = Math.max(0.15, 1 - campo.limiar);
+  return Math.min(1, Math.max(0.2, (n - campo.limiar) / faixa));
+}
+
+/**
+ * Sprite escolhido após passaGrama + escolherGrama (sem árvore/pedra).
+ * @param {{ id?: string, kit?: string, camada?: string } | null} bioma
+ * @returns {string | null}
+ */
+export function spriteGramaPreview(bioma, x, y) {
+  if (!bioma || !dados) return null;
+  const xi = x | 0;
+  const yi = y | 0;
+  if (!passaGrama(xi, yi)) return null;
+  const plano = planoDe(bioma);
+  if (!plano.grama.length) return null;
+  return escolherGrama(xi, yi, plano.grama);
 }
 
 /**

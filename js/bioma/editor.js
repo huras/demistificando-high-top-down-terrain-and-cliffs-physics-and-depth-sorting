@@ -4,7 +4,12 @@ import {
   biomaDominante,
 } from "../mundo/bioma/catalogo.js";
 import { amostrarNos, avaliarGrafo } from "../mundo/bioma/grafo.js";
-import { carregarDetalhe, definirDetalhe, obterDetalhe } from "../mundo/bioma/detalhe.js";
+import {
+  carregarDetalhe,
+  definirDetalhe,
+  obterDetalhe,
+  refrescarCachesDetalhe,
+} from "../mundo/bioma/detalhe.js";
 import { carregarKits, idsDeKit, obterKit } from "../mundo/bioma/kits.js";
 import { DEMO_3D, atualizarPreviewBioma, iniciarPreviewBioma } from "./preview3d.js";
 import { atualizarPreviewArvore, ligarPreviewArvore } from "./previewArvore.js";
@@ -730,6 +735,7 @@ function pedirPreviews() {
   if (previewPedido) return;
   previewPedido = requestAnimationFrame(() => {
     previewPedido = 0;
+    refrescarCachesDetalhe();
     pintarPreviews();
   });
 }

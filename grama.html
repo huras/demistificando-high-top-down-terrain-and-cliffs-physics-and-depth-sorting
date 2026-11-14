@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab de grama · mazes</title>
+  <link rel="stylesheet" href="css/grama-lab.css" />
+</head>
+<body>
+  <header class="topo">
+    <a class="topo__voltar" href="index.html">Voltar ao jogo</a>
+    <a class="topo__voltar" href="biomas.html">Editor de biomas</a>
+    <h1>Lab de grama</h1>
+    <p class="topo__nota">
+      Mesmo FBM + limiar + densidade + negarGrama do jogo. Escala baixa = manchas enormes;
+      negação só em 1 sprite não abre corredor (os outros preenchem).
+    </p>
+    <button type="button" id="copiar-json">Copiar JSON</button>
+    <button type="button" id="salvar">Salvar detalhe</button>
+    <span id="status" class="topo__status"></span>
+  </header>
+
+  <div class="miolo">
+    <aside class="coluna">
+      <label class="campo">
+        Bioma
+        <select id="bioma"></select>
+      </label>
+
+      <label class="campo">
+        Sprite foco (ruído / negar)
+        <select id="sprite"></select>
+      </label>
+
+      <div class="modos" id="modos" role="tablist" aria-label="Modos de visualização">
+        <button type="button" data-modo="campo" class="ativo">Campo</button>
+        <button type="button" data-modo="limiar">Limiar</button>
+        <button type="button" data-modo="densidade">Densidade</button>
+        <button type="button" data-modo="negar">Negar</button>
+        <button type="button" data-modo="maze">Maze</button>
+        <button type="button" data-modo="final">Final</button>
+      </div>
+      <p class="legenda" id="legenda-modo">Campo FBM assinado (−1…1).</p>
+
+      <h2>Porta global <code>grama</code></h2>
+      <div id="campos-porta"></div>
+      <p class="dica" id="dica-escala"></p>
+
+      <h2>Presets</h2>
+      <div class="presets">
+        <button type="button" data-preset="atual">Atual (blob)</button>
+        <button type="button" data-preset="maze">Maze candidato</button>
+        <button type="button" data-preset="corredor">Corredor fino</button>
+        <button type="button" data-preset="arvore">Escala tipo árvore</button>
+      </div>
+
+      <h2>Negar sprite</h2>
+      <label class="check">
+        <input type="checkbox" id="negar-ativo" />
+        Ativar <code>negarGrama[bioma][sprite]</code>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="negar-todos" />
+        Aplicar o mesmo negar a <strong>todos</strong> os sprites do bioma
+      </label>
+      <div id="campos-negar"></div>
+
+      <h2>Ruído do sprite <code>ruidoGrama</code></h2>
+      <label class="check">
+        <input type="checkbox" id="ruido-ativo" />
+        Ativar seleção por canal
+      </label>
+      <div id="campos-ruido"></div>
+
+      <p class="stats" id="stats"></p>
+    </aside>
+
+    <section class="palco">
+      <canvas id="vista" width="720" height="560" aria-label="Mapa de grama"></canvas>
+      <p class="palco__ajuda">WASD / arraste = pan · scroll = zoom · hover = amostra</p>
+      <p class="palco__amostra" id="amostra">—</p>
+    </section>
+  </div>
+
+  <script type="module" src="js/bioma/labGrama.js"></script>
+</body>
+</html>

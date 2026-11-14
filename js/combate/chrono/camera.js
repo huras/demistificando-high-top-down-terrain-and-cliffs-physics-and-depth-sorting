@@ -1,6 +1,6 @@
 /**
- * Câmera Chrono no OW: perfil lateral estável (flanco escolhido no engate).
- * Entrada/saída interpolam posição e olhar; o yaw do overworld é restaurado ao sair.
+ * Câmera Chrono no OW: órbita no mid da luta (mesmo MMB/yaw do overworld).
+ * Engate começa no flanco natural; entrada/saída interpolam; yaw OW volta ao sair.
  */
 import {
   ALTURA_BLOCO,
@@ -21,11 +21,13 @@ let modo = "off";
 let faceX = 1;
 let faceY = 0;
 let facePronta = false;
-/** Flanco da câmera: +1 = (−faceY, faceX), −1 = oposto. Travado no engate. */
+/** Flanco inicial: +1 = (−faceY, faceX), −1 = oposto. Só semente do yaw. */
 let ladoSinal = 1;
 let zoomAtual = 1;
 /** Yaw do overworld antes do Chrono (restaurado na saída). */
 let yawAntes = NaN;
+/** Yaw de luta já germinado a partir do flanco (MMB mexe a partir daí). */
+let yawLutaPronto = false;
 let saidaT = 0;
 /** Tempo desde o engate — entrada usa lerp mais lento. */
 let entradaT = 0;
@@ -41,6 +43,7 @@ function resetTotal() {
   ladoSinal = 1;
   zoomAtual = 1;
   yawAntes = NaN;
+  yawLutaPronto = false;
   saidaT = 0;
   entradaT = 0;
 }
@@ -157,11 +160,19 @@ function zoomAlvoDaPose(pose) {
   return 1;
 }
 
+/** Yaw OW-compatível do flanco travado: cam = mid + (sin yaw, cos yaw) * dist. */
+function yawDoFlanco() {
+  const sinal = ladoSinal >= 0 ? 1 : -1;
+  const lx = -faceY * sinal;
+  const ly = faceX * sinal;
+  return Math.atan2(lx, ly);
+}
+
 /**
- * Perfil lateral estável no flanco escolhido no engate (`ladoSinal`).
- * Não força party à esquerda — preserva o lado natural da aproximação.
+ * Órbita no mid da luta via `camera3d.yaw` (MMB igual ao OW).
+ * Altura/zoom Chrono; yaw germinado no flanco do engate.
  */
-function destinoLateral(party, foe, pose, dt) {
+function destinoLateral(party, foe, pose, dt, camera3d) {
   const cfgLado = CHRONO.CAM_LADO ?? CAM_CHRONO.lado;
   const cfgAlt = CHRONO.CAM_ALTURA ?? CAM_CHRONO.altura;
   const cfgOlhar = CHRONO.CAM_OLHAR_Y ?? CAM_CHRONO.olharY;
@@ -186,13 +197,13 @@ function destinoLateral(party, foe, pose, dt) {
   zoomAtual += (alvoZoom - zoomAtual) * kZoom;
 
   const dist = (cfgLado + sep * porSep) * zoomAtual;
-  const sinal = ladoSinal >= 0 ? 1 : -1;
-  const lx = -faceY * sinal;
-  const ly = faceX * sinal;
+  const yaw = Number.isFinite(camera3d?.yaw) ? camera3d.yaw : yawDoFlanco();
+  const sinY = Math.sin(yaw);
+  const cosY = Math.cos(yaw);
 
-  cam.x = midX + lx * dist;
+  cam.x = midX + sinY * dist;
   cam.y = midY + cfgAlt - cfgOlhar;
-  cam.z = midZ + ly * dist;
+  cam.z = midZ + cosY * dist;
   look.x = midX;
   look.y = midY;
   look.z = midZ;
@@ -263,7 +274,7 @@ function aplicarPose(camera3d, passo, luta) {
 }
 
 /**
- * Sobrescreve a câmera do mundo com framing lateral Chrono (ou blend de saída).
+ * Sobrescreve a câmera do mundo com órbita Chrono (ou blend de saída).
  * @param {object} camera3d
  * @param {number} dt
  * @param {object|null} sess sessão Chrono ativa (`obterSessaoChrono()`)
@@ -277,6 +288,7 @@ export function aplicarCameraChrono(camera3d, dt, sess, corpo = null) {
     if (modo !== "luta") {
       if (Number.isFinite(camera3d?.yaw)) yawAntes = camera3d.yaw;
       facePronta = false;
+      yawLutaPronto = false;
       zoomAtual = 1;
       entradaT = 0;
       modo = "luta";
@@ -298,9 +310,13 @@ export function aplicarCameraChrono(camera3d, dt, sess, corpo = null) {
     }
 
     travarFace(party, foe, sess, camera3d?._pos || camera3d?.cam?.position || null);
-    destinoLateral(party || foe, foe || party, pose, passo);
+    // Semente do yaw no flanco do engate — depois o MMB orbita livre (não sobrescrever).
+    if (!yawLutaPronto && camera3d) {
+      camera3d.yaw = yawDoFlanco();
+      yawLutaPronto = true;
+    }
+    destinoLateral(party || foe, foe || party, pose, passo, camera3d);
     aplicarPose(camera3d, passo, true);
-    if (camera3d) camera3d.yaw = yawDeCameraThree(camera3d.cam);
     return true;
   }
 

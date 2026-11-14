@@ -1,0 +1,251 @@
+:root {
+  --bg: #101612;
+  --painel: #1a221e;
+  --borda: #314038;
+  --texto: #e7f2ea;
+  --suave: #93a89a;
+  --destaque: #7dce6a;
+  --fonte: "Segoe UI", "Candara", "Trebuchet MS", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--texto);
+  font-family: var(--fonte);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+button, input, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+code {
+  font-size: 0.86em;
+  color: var(--destaque);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--borda);
+  background: #18211c;
+}
+
+.topo h1 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.topo__nota {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.8rem;
+  flex: 1;
+  min-width: 16rem;
+}
+
+.topo__voltar {
+  color: var(--destaque);
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.topo button {
+  border: 1px solid var(--borda);
+  background: #243028;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+#salvar {
+  border-color: var(--destaque);
+  color: var(--destaque);
+  font-weight: 650;
+}
+
+.topo__status {
+  min-width: 10rem;
+  font-size: 0.82rem;
+  color: var(--suave);
+}
+
+.miolo {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) 1fr;
+  gap: 0;
+}
+
+.coluna {
+  overflow: auto;
+  padding: 12px 14px 24px;
+  border-right: 1px solid var(--borda);
+  background: var(--painel);
+}
+
+.coluna h2 {
+  margin: 16px 0 8px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--suave);
+  font-weight: 650;
+}
+
+.campo {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 0.82rem;
+  color: var(--suave);
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #121a16;
+  padding: 6px 8px;
+}
+
+.campo--slider {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.campo--slider span {
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+  font-size: 0.78rem;
+  min-width: 4.2rem;
+  text-align: right;
+}
+
+.campo--slider input[type="range"] {
+  grid-column: 1 / -1;
+  padding: 0;
+  accent-color: var(--destaque);
+}
+
+.modos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.modos button,
+.presets button {
+  border: 1px solid var(--borda);
+  background: #243028;
+  color: var(--suave);
+  border-radius: 5px;
+  padding: 5px 4px;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.modos button.ativo,
+.presets button:hover {
+  border-color: var(--destaque);
+  color: var(--destaque);
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.legenda,
+.dica,
+.stats {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  color: var(--suave);
+  line-height: 1.35;
+}
+
+.dica {
+  color: #c9b06a;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  color: var(--suave);
+  line-height: 1.3;
+}
+
+.check input {
+  margin-top: 2px;
+}
+
+.palco {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  background: #0c100e;
+}
+
+#vista {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 1px solid var(--borda);
+  image-rendering: pixelated;
+  background: #080b09;
+  cursor: grab;
+  touch-action: none;
+}
+
+#vista.arrastando {
+  cursor: grabbing;
+}
+
+.palco__ajuda,
+.palco__amostra {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--suave);
+}
+
+.palco__amostra {
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+
+@media (max-width: 900px) {
+  .miolo {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(220px, 40vh) 1fr;
+  }
+
+  .coluna {
+    border-right: 0;
+    border-bottom: 1px solid var(--borda);
+  }
+}
