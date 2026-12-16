@@ -83,6 +83,11 @@ import {
 } from "../construir/estadoConstrucao.js";
 import { acharCasa, syncInteriorMoveis } from "../construir/estruturas.js";
 import { dentroDoBolsoCaverna, dentroDoBolsoSala } from "../mundo/bounds.js";
+import {
+  hidratarDesafioNinhos,
+  resetEstadoDesafioNinhos,
+  serializarDesafioNinhos,
+} from "../pokemon/desafioNinho/index.js";
 
 const CHAVE_SAVE = "demo-jogo-v1";
 const CAIXAS = 8;
@@ -1176,6 +1181,7 @@ export function salvar() {
       : null,
     santuarios: serializarSantuarios(),
     descobertaMapa: serializarDescobertaMapa(),
+    desafioNinhos: serializarDesafioNinhos(),
     construcao,
     party,
   };
@@ -1284,6 +1290,7 @@ export function carregar() {
   }
   hidratarSantuarios(bruto.santuarios);
   hidratarDescobertaMapa(bruto.descobertaMapa);
+  hidratarDesafioNinhos(bruto.desafioNinhos);
   hidratarConstrucao(bruto.construcao);
   const moveisPlayer = moveisDasCasasJogador();
   for (const [casaId, lista] of Object.entries(moveisPlayer)) {
@@ -1334,6 +1341,7 @@ function garantirHoldItensDemo() {
 function semearInicio() {
   resetEstadoSantuario();
   resetDescobertaMapa();
+  resetEstadoDesafioNinhos();
   resetConstrucao();
   estado.interior = null;
   estado.interiorSalvo = null;

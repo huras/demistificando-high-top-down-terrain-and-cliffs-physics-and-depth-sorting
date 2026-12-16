@@ -45,9 +45,6 @@ import {
 } from "./habitat/index.js";
 import {
   amarrarPack,
-  cfgPack,
-  escolherMate,
-  planPackDoLar,
   pontoMembro,
   reempilharLideranca,
   resolverEspecieNoNivel,
@@ -67,6 +64,14 @@ import {
   SHRINE_INTERIOR_ROWS,
   dentroDoTerrenoSantuario,
 } from "../santuario/interior.js";
+import {
+  aplicarModoDesafioNoLar,
+  definirAoDesbloquearNinho,
+  definirListarLaresDesafio,
+  planejarMembrosNormais,
+  registrarGuardiaoRemovido,
+  tickDesafiosNinho,
+} from "./desafioNinho/index.js";
 
 const lares = new Map();
 const ativos = [];
@@ -196,36 +201,7 @@ function materializarLar(pin) {
   const nivel = pin.nivel | 0 || 1;
   const id = pin.id;
   const hostil = unidade(hash(cx, cy, 60 + indice)) < POKEMON.HOSTIL;
-  const packSize = planPackDoLar(
-    unidade(hash(cx, cy, 70 + indice)),
-    hash(cx, cy, 71 + indice),
-    cfgPack(),
-  );
-  const membros = [
-    {
-      slot: 0,
-      chave: esp.key,
-      nivel,
-      shiny: !!pin.shiny,
-    },
-  ];
-  for (let s = 1; s < packSize; s++) {
-    let sal = 80 + s * 10;
-    const mate = escolherMate(
-      { chave: esp.key, nivel },
-      () => {
-        const u = unidade(hash(cx, cy, sal));
-        sal += 1;
-        return u;
-      },
-    );
-    membros.push({
-      slot: s,
-      chave: mate.chave,
-      nivel: mate.nivel,
-      shiny: unidade(hash(cx, cy, 50 + indice + s * 17)) < POKEMON.SHINY,
-    });
-  }
+  const pinRef = { cx, cy, indice, shiny: !!pin.shiny };
   const lar = {
     id,
     x,
@@ -234,16 +210,46 @@ function materializarLar(pin) {
     kind,
     chave: esp.key,
     nivel,
-    shiny: membros[0].shiny,
+    shiny: !!pin.shiny,
     hostil,
-    packSize,
-    membros,
+    packSize: 0,
+    membros: [],
     atores: [],
     sumidoAte: 0,
+    pinRef,
+    modoGuardiao: false,
   };
+  aplicarModoDesafioNoLar(lar, pinRef, hash);
+  // Guardiões: sempre hostis (desafio de combate).
+  if (lar.modoGuardiao) lar.hostil = true;
   lares.set(id, lar);
   return lar;
 }
+
+/** @type {string[]} */
+const rearmePendente = [];
+
+function rearmarLarDesbloqueado(larId) {
+  const id = String(larId || "");
+  if (!id || rearmePendente.includes(id)) return;
+  rearmePendente.push(id);
+}
+
+function flushRearmeDesbloqueio() {
+  while (rearmePendente.length) {
+    const id = rearmePendente.pop();
+    const lar = lares.get(id);
+    if (!lar) continue;
+    if (lar.atores?.length) guardar(lar);
+    const pin = lar.pinRef || { cx: 0, cy: 0, indice: 0, shiny: !!lar.shiny };
+    planejarMembrosNormais(lar, pin, hash);
+    lar.modoGuardiao = false;
+    lar.sumidoAte = 0;
+  }
+}
+
+definirAoDesbloquearNinho(rearmarLarDesbloqueado);
+definirListarLaresDesafio(() => lares.values());
 
 function rngDe(seed) {
   let s = seed >>> 0;
@@ -294,6 +300,11 @@ function criarMoradorSlot(lar, mem) {
     ator.mortoAte = mem.mortoAte || 0;
     ator.morreuEm = mem.morreuEm || 0;
     ator.hp = 0;
+  }
+  if (mem.guardiao || lar.modoGuardiao) {
+    ator.guardiaoDesafio = true;
+    ator.hostil = true;
+    ator.prefereParty = true;
   }
   return ator;
 }
@@ -590,10 +601,22 @@ function tickMoradores() {
     const ator = ativos[i];
     if (ator.capturado) {
       const lar = larDeAtor(ator);
+      if (ator.guardiaoDesafio) registrarGuardiaoRemovido(ator);
       ativos.splice(i, 1);
       if (lar) {
         removerAtorDoLar(lar, ator);
         cancelarPath(ator.id);
+        // Guardiões não disparam respawn de pack — o desbloqueio rearma o lar.
+        if (ator.guardiaoDesafio || lar.modoGuardiao) {
+          const vivos = lar.atores.filter((a) => !a.capturado && !a.morto);
+          if (vivos.length >= 2) reempilharLideranca(vivos, lar.id);
+          else if (vivos.length === 1) {
+            vivos[0].packId = null;
+            vivos[0].packRole = null;
+            vivos[0].packSlot = 0;
+          }
+          continue;
+        }
         const vivos = lar.atores.filter((a) => !a.capturado);
         if (!vivos.length) {
           lar.sumidoAte = agora + POKEMON.RESPAWN_CAPTURA;
@@ -615,6 +638,17 @@ function tickMoradores() {
     }
     if (!ator.morto) continue;
     if (agora < ator.mortoAte) continue;
+    // Guardião de desafio: some de vez (conta no desafio) — sem revive.
+    if (ator.guardiaoDesafio) {
+      registrarGuardiaoRemovido(ator);
+      const lar = larDeAtor(ator);
+      ativos.splice(i, 1);
+      if (lar) {
+        removerAtorDoLar(lar, ator);
+        cancelarPath(ator.id);
+      }
+      continue;
+    }
     reviverAtor(ator, ator.casaX, ator.casaY, ator.casaZ);
     const lar = larDeAtor(ator);
     const shiny = Math.random() < POKEMON.SHINY;
@@ -763,8 +797,11 @@ function tickGrama() {
 export function atualizarPopulacao(corpo, dt, relogio) {
   agora = relogio;
   if (cooldownGrama > 0) cooldownGrama = Math.max(0, cooldownGrama - dt);
+  tickDesafiosNinho();
+  flushRearmeDesbloqueio();
   sincronizarLares(corpo.x, corpo.y, dt);
   tickMoradores();
+  flushRearmeDesbloqueio();
   for (let i = 0; i < ativos.length; i++) {
     const a = ativos[i];
     tickPatrolVooLar(a, dt, agora);
@@ -789,4 +826,15 @@ export function selvagensAtivos() {
 
 export function marcarCaptura(ator) {
   ator.capturado = true;
+  if (ator?.guardiaoDesafio) registrarGuardiaoRemovido(ator);
+}
+
+/** Lookup para UI / interação de desafio. */
+export function larMaterializado(id) {
+  if (id == null) return null;
+  return lares.get(String(id)) || null;
+}
+
+export function laresMaterializados() {
+  return lares.values();
 }

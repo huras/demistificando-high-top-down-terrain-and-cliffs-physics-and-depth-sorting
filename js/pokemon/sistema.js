@@ -36,6 +36,7 @@ import {
 } from "./party.js";
 import { definirCorposAtores } from "../fisica/obstaculos.js";
 import { atualizarPopulacao, selvagensAtivos } from "./populacao.js";
+import { registrarGuardiaoRemovido } from "./desafioNinho/index.js";
 import { tickVisual } from "./sprites.js";
 import { tickFxBola } from "../fx/fxBola.js";
 import { aoLiberarSom } from "../jogo/audio.js";
@@ -114,6 +115,7 @@ const efeitos = {
       // Hurt → atorMorreu; atualizarParty recolhe pela bola via morreuEm (não revive).
       return;
     }
+    if (alvo?.guardiaoDesafio) registrarGuardiaoRemovido(alvo);
     if (alvo.faccao !== "selvagem" || alvo.dropou) return;
     alvo.dropou = true;
     soltarDrop(alvo);

@@ -320,6 +320,24 @@ export default {
     "encaixe": "Stone fitted.",
     "resolvida": "Letter {letra} complete!"
   },
+  "ninho": {
+    "desafio": {
+      "rotuloOferecer": "Offer",
+      "rotuloNinho": "Nest",
+      "rotuloEspera": "Wait {tempo}",
+      "rotuloGuardiao": "Guardians {atual}/{meta}",
+      "falha": "Could not interact with the nest.",
+      "jaDesbloqueado": "This nest is already active.",
+      "aguardando": "The nest is still waking… {tempo}",
+      "naoDeposito": "Defeat this nest's guardians.",
+      "semItem": "Need {qtd}× {item}.",
+      "depositou": "Offered {item}: {atual}/{meta}.",
+      "esperaIniciada": "The nest accepted the offering. Wait {tempo}.",
+      "progressoGuardiao": "Guardians: {atual}/{meta}",
+      "progressoDeposito": "{item}: {atual}/{meta}",
+      "desbloqueado": "The nest awakened!"
+    }
+  },
   "quests": {
     "board": {
       "windowTitle": "Quest board",

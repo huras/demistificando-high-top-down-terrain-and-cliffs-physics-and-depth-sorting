@@ -320,6 +320,24 @@ export default {
     "encaixe": "いしがはまった。",
     "resolvida": "もじ {letra} かんせい！"
   },
+  "ninho": {
+    "desafio": {
+      "rotuloOferecer": "ささげる",
+      "rotuloNinho": "す",
+      "rotuloEspera": "まち {tempo}",
+      "rotuloGuardiao": "ばんにん {atual}/{meta}",
+      "falha": "すにふれられなかった。",
+      "jaDesbloqueado": "このすはすでにめざめている。",
+      "aguardando": "すがまだめざめている… {tempo}",
+      "naoDeposito": "このすのばんにんをたおせ。",
+      "semItem": "{item} が {qtd}こ たりない。",
+      "depositou": "{item} をささげた: {atual}/{meta}",
+      "esperaIniciada": "すがうけいれた。{tempo} まて。",
+      "progressoGuardiao": "ばんにん: {atual}/{meta}",
+      "progressoDeposito": "{item}: {atual}/{meta}",
+      "desbloqueado": "すがめざめた！"
+    }
+  },
   "quests": {
     "board": {
       "windowTitle": "クエストボード",

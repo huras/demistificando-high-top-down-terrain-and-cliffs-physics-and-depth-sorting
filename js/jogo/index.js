@@ -66,6 +66,11 @@ import { atualizarCuraMaquina, curaOcupada } from "./maquinaCura.js";
 import { promptDoLaboratorio } from "../mundo/cidade/laboratorio.js";
 import { fecharCartaGanho, tickGanho } from "./ganhoItem.js";
 import { acaoContexto, acaoConsomeE } from "./acaoContexto.js";
+import {
+  definirAvisarDesbloqueioNinho,
+  depositarNoNinho,
+  dicaDesafioNinho,
+} from "../pokemon/desafioNinho/index.js";
 import { tentarEntrarSantuario } from "../santuario/entrar.js";
 import { reclamarTotem } from "../santuario/gemas.js";
 import { tickFeixe, feixeAtivo } from "../santuario/feixe.js";
@@ -455,6 +460,12 @@ function executarAcaoE(acao, corpo, porta, alvoLab, alvoHub) {
   } else if (acao.id === "colherCanteiro") {
     const msg = colherCanteiro(acao.plot);
     if (msg) mostrar(msg);
+  } else if (acao.id === "desafioNinhoDepositar") {
+    const r = depositarNoNinho(acao.lar);
+    if (r?.msg) mostrar(r.msg);
+  } else if (acao.id === "desafioNinhoInfo") {
+    const msg = dicaDesafioNinho(acao.lar);
+    if (msg) mostrar(msg);
   }
 }
 
@@ -643,6 +654,8 @@ function mostrar(msg) {
   toastAte = 2.4;
   atualizarLeve();
 }
+
+definirAvisarDesbloqueioNinho(mostrar);
 
 export function teclaBaixaJogo(codigo) {
   return teclaBaixa(codigo);

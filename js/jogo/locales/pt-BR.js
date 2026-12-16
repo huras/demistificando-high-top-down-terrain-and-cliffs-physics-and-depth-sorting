@@ -320,6 +320,24 @@ export default {
     "encaixe": "Pedra encaixada.",
     "resolvida": "Letra {letra} completa!"
   },
+  "ninho": {
+    "desafio": {
+      "rotuloOferecer": "Oferecer",
+      "rotuloNinho": "Ninho",
+      "rotuloEspera": "Espera {tempo}",
+      "rotuloGuardiao": "Guardiões {atual}/{meta}",
+      "falha": "Não foi possível interagir com o ninho.",
+      "jaDesbloqueado": "Este ninho já está ativo.",
+      "aguardando": "O ninho ainda desperta… {tempo}",
+      "naoDeposito": "Derrote os guardiões deste ninho.",
+      "semItem": "Faltam {qtd}× {item}.",
+      "depositou": "Ofereceu {item}: {atual}/{meta}.",
+      "esperaIniciada": "O ninho aceitou a oferta. Espere {tempo}.",
+      "progressoGuardiao": "Guardiões: {atual}/{meta}",
+      "progressoDeposito": "{item}: {atual}/{meta}",
+      "desbloqueado": "O ninho despertou!"
+    }
+  },
   "quests": {
     "board": {
       "windowTitle": "Quadro de missões",

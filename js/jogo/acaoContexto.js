@@ -19,6 +19,7 @@ import { especie } from "../pokemon/dados.js";
 import { curaOcupada } from "./maquinaCura.js";
 import { promptHistoria } from "../historia/tick.js";
 import { pedraNaFrente } from "../caverna/puzzle/runtime.js";
+import { promptDesafioNinho } from "../pokemon/desafioNinho/index.js";
 
 const FOLGA_ESCALADA_MS = 160;
 let escaladaAte = 0;
@@ -266,6 +267,11 @@ export function acaoContexto(ctx) {
   }
 
   if (noMundo && !corpo.escalando) {
+    const desafioNinho = promptDesafioNinho(corpo);
+    if (desafioNinho) {
+      escaladaAte = 0;
+      return desafioNinho;
+    }
     const piso = corpo.z || 0;
     const arbusto = arbustoMaduroPerto(corpo.x, corpo.y, piso);
     const plot = plotMaduroPerto(corpo.x, corpo.y, piso);
