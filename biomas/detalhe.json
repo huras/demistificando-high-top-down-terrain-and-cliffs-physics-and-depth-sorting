@@ -1,10 +1,10 @@
 {
   "versao": 1,
   "grama": {
-    "limiar": 0.02,
-    "densidade": 0.92,
+    "limiar": 0.05,
+    "densidade": 0.56,
     "semente": 19,
-    "escala": 0.038,
+    "escala": 0.0285,
     "oitavas": 3,
     "persistencia": 0.63,
     "lacunaridade": 2.1,
@@ -798,6 +798,50 @@
   "negarGrama": {
     "light-grass": {
       "meadow": {
+        "canal": 60,
+        "freq": 0.023,
+        "limiar": -0.01,
+        "oitavas": 3,
+        "persistencia": 0.5,
+        "lacunaridade": 2.15
+      },
+      "green": {
+        "canal": 60,
+        "freq": 0.023,
+        "limiar": -0.01,
+        "oitavas": 3,
+        "persistencia": 0.5,
+        "lacunaridade": 2.15
+      },
+      "greeny": {
+        "canal": 60,
+        "freq": 0.023,
+        "limiar": -0.01,
+        "oitavas": 3,
+        "persistencia": 0.5,
+        "lacunaridade": 2.15
+      },
+      "tuft": {
+        "canal": 60,
+        "freq": 0.023,
+        "limiar": -0.01,
+        "oitavas": 3,
+        "persistencia": 0.5,
+        "lacunaridade": 2.15
+      }
+    },
+    "brown-earth": {
+      "tuft": {
+        "canal": 60,
+        "freq": 0.028,
+        "limiar": 0.12,
+        "oitavas": 3,
+        "persistencia": 0.5,
+        "lacunaridade": 2.15
+      }
+    },
+    "lush-grass": {
+      "tuft": {
         "canal": 60,
         "freq": 0.028,
         "limiar": 0.12,

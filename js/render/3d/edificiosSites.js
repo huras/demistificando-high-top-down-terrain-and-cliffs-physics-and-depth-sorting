@@ -46,17 +46,8 @@ const IDS_PROP = Object.freeze([...new Set(Object.values(MODELO_PROP_SITE))]);
 
 const _ponto = new THREE.Vector3();
 
-/** Yaw estável por id (props soltos não “olham pro centro”). */
-function yawDoProp(id) {
-  let h = 2166136261;
-  const s = String(id || "");
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  const quad = (h >>> 0) % 4;
-  return (quad * Math.PI) / 2;
-}
+/** Sul = 0 — mesmo padrão de orientacaoEdificio (props/casas 3D). */
+const YAW_SUL = 0;
 
 /**
  * @returns {{
@@ -207,7 +198,7 @@ export function criarEdificiosSites() {
             if (!molde) continue;
             const inst = molde.clone(true);
             inst.name = prop.id;
-            inst.rotation.y = yawDoProp(prop.id);
+            inst.rotation.y = YAW_SUL;
             const z = alturaDoRelevo(prop.x, prop.y);
             inst.position.set(prop.x, z, prop.y);
             acenderProp(inst, modelo, prop.id);

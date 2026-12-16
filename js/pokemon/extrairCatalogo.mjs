@@ -7,7 +7,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { extrairPortoesSelvagem } from "./extrairPortoesSelvagem.mjs";
 
 /** Bumpe quando o schema do JSON muda (ex.: nivelMin / desc de golpe). */
-const VERSAO_SCHEMA = 3;
+const VERSAO_SCHEMA = 4;
+
+/** FX de projétil neste jogo — força forma se o AI ainda marcar contact. */
+const PROJETEIS_FORCADOS = Object.freeze({
+  razorLeaf: Object.freeze({ alcance: 24, vel: 23, raio: 0.5 }),
+});
 
 let cache = null;
 let cacheVersao = 0;
@@ -161,10 +166,12 @@ async function montar(raizRef) {
   for (let i = 0; i < nomes.length; i++) {
     const g = brutos[nomes[i]];
     if (!g?.key) continue;
+    const forcado = PROJETEIS_FORCADOS[g.key];
+    const forma = forcado ? "projectile" : g.shape || "contact";
     const item = {
       key: g.key,
       nome: g.name || g.key,
-      forma: g.shape || "contact",
+      forma,
       categoria: g.category || "physical",
       tipo: g.type || "normal",
       poder: g.power | 0,
@@ -175,6 +182,11 @@ async function montar(raizRef) {
       vel: Number(g.projectileSpeed) || 14,
       raio: Number(g.projectileRadius) || 0.45,
     };
+    if (forcado) {
+      if (!(Number(g.range) > 1)) item.alcance = forcado.alcance;
+      if (!(Number(g.projectileSpeed) > 0)) item.vel = forcado.vel;
+      if (!(Number(g.projectileRadius) > 0)) item.raio = forcado.raio;
+    }
     if (g.debuff?.stat) {
       item.debuff = {
         stat: g.debuff.stat,

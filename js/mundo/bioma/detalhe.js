@@ -133,7 +133,9 @@ function campoDe(ruido, sal) {
 }
 
 function amostraCampo(x, y, campo) {
-  const chave = `c${campo.semente}:${campo.freq}:${x},${y}`;
+  const chave =
+    `c${campo.semente}:${campo.freq}:${campo.oitavas}:${campo.persistencia}:` +
+    `${campo.lacunaridade}:${x},${y}`;
   return lembrar(chave, () =>
     fbm(
       (x + campo.ox) * campo.freq,

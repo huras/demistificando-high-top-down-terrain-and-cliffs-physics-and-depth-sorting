@@ -197,8 +197,42 @@ function propagarNegarSePedido() {
   const mapa = detalhe.negarGrama[biomaId];
   const ids = spritesDoBioma();
   for (let i = 0; i < ids.length; i++) {
-    mapa[ids[i]] = { ...fonte };
+    const id = ids[i];
+    // Não troca a referência do sprite foco — senão o slider escreve em objeto morto.
+    if (id === spriteId) continue;
+    const alvo = mapa[id] || (mapa[id] = {});
+    alvo.canal = fonte.canal;
+    alvo.freq = fonte.freq;
+    alvo.limiar = fonte.limiar;
+    alvo.oitavas = fonte.oitavas;
+    alvo.persistencia = fonte.persistencia;
+    alvo.lacunaridade = fonte.lacunaridade;
   }
+}
+
+function gravarNegar(campoNome, valor) {
+  const spec = garantirNegarSpec();
+  if (!spec) return;
+  spec[campoNome] = valor;
+  propagarNegarSePedido();
+}
+
+function gravarRuido(campoNome, valor) {
+  const spec = garantirRuidoSpec();
+  if (!spec) return;
+  spec[campoNome] = valor;
+}
+
+/** Modos que ignoram negar — avisa / troca pro maze pra o slider “responder”. */
+function garantirModoVeNegar() {
+  if (modo === "negar" || modo === "maze" || modo === "final") return;
+  modo = "maze";
+  const botoes = modosEl.querySelectorAll("button[data-modo]");
+  for (let i = 0; i < botoes.length; i++) {
+    botoes[i].classList.toggle("ativo", botoes[i].getAttribute("data-modo") === modo);
+  }
+  legendaEl.textContent = LEGENDAS[modo] || "";
+  status("Modo → Maze (Campo/Limiar/Densidade não usam negar).");
 }
 
 function pedirDesenho() {
@@ -229,7 +263,6 @@ function campoSlider(rotulo, valor, min, max, step, aoMudar) {
     val.textContent = String(n);
     aoMudar(n);
     refrescarCachesDetalhe();
-    propagarNegarSePedido();
     atualizarDica();
     pedirDesenho();
   });
@@ -258,13 +291,17 @@ function pintarCamposNegar() {
   negarAtivoEl.checked = ativo;
   if (!ativo) return;
   const spec = garantirNegarSpec();
+  const aoNegar = (campoNome, inteiro = false) => (v) => {
+    garantirModoVeNegar();
+    gravarNegar(campoNome, inteiro ? (v | 0) : v);
+  };
   camposNegar.append(
-    campoSlider("freq", spec.freq ?? 0.028, 0.004, 0.2, 0.001, (v) => { spec.freq = v; }),
-    campoSlider("limiar", spec.limiar ?? 0.12, -0.3, 0.8, 0.01, (v) => { spec.limiar = v; }),
-    campoSlider("canal", spec.canal ?? 60, 0, 120, 1, (v) => { spec.canal = v | 0; }),
-    campoSlider("oitavas", spec.oitavas ?? 3, 1, 6, 1, (v) => { spec.oitavas = v | 0; }),
-    campoSlider("persistencia", spec.persistencia ?? 0.5, 0.2, 0.9, 0.01, (v) => { spec.persistencia = v; }),
-    campoSlider("lacunaridade", spec.lacunaridade ?? 2, 1.5, 3, 0.05, (v) => { spec.lacunaridade = v; }),
+    campoSlider("freq", spec.freq ?? 0.028, 0.004, 0.2, 0.001, aoNegar("freq")),
+    campoSlider("limiar", spec.limiar ?? 0.12, -0.3, 0.8, 0.01, aoNegar("limiar")),
+    campoSlider("canal", spec.canal ?? 60, 0, 120, 1, aoNegar("canal", true)),
+    campoSlider("oitavas", spec.oitavas ?? 3, 1, 6, 1, aoNegar("oitavas", true)),
+    campoSlider("persistencia", spec.persistencia ?? 0.5, 0.2, 0.9, 0.01, aoNegar("persistencia")),
+    campoSlider("lacunaridade", spec.lacunaridade ?? 2, 1.5, 3, 0.05, aoNegar("lacunaridade")),
   );
 }
 
@@ -274,11 +311,23 @@ function pintarCamposRuido() {
   ruidoAtivoEl.checked = ativo;
   if (!ativo) return;
   const spec = garantirRuidoSpec();
+  const aoRuido = (campoNome, inteiro = false) => (v) => {
+    if (modo !== "final") {
+      modo = "final";
+      const botoes = modosEl.querySelectorAll("button[data-modo]");
+      for (let i = 0; i < botoes.length; i++) {
+        botoes[i].classList.toggle("ativo", botoes[i].getAttribute("data-modo") === modo);
+      }
+      legendaEl.textContent = LEGENDAS[modo] || "";
+      status("Modo → Final (ruído de sprite só aparece na escolha).");
+    }
+    gravarRuido(campoNome, inteiro ? (v | 0) : v);
+  };
   camposRuido.append(
-    campoSlider("freq", spec.freq ?? 0.04, 0.004, 0.2, 0.001, (v) => { spec.freq = v; }),
-    campoSlider("limiar", spec.limiar ?? 0, -0.3, 0.8, 0.01, (v) => { spec.limiar = v; }),
-    campoSlider("canal", spec.canal ?? 30, 0, 120, 1, (v) => { spec.canal = v | 0; }),
-    campoSlider("oitavas", spec.oitavas ?? 2, 1, 6, 1, (v) => { spec.oitavas = v | 0; }),
+    campoSlider("freq", spec.freq ?? 0.04, 0.004, 0.2, 0.001, aoRuido("freq")),
+    campoSlider("limiar", spec.limiar ?? 0, -0.3, 0.8, 0.01, aoRuido("limiar")),
+    campoSlider("canal", spec.canal ?? 30, 0, 120, 1, aoRuido("canal", true)),
+    campoSlider("oitavas", spec.oitavas ?? 2, 1, 6, 1, aoRuido("oitavas", true)),
   );
 }
 
