@@ -38,6 +38,13 @@ const STATS = Object.freeze([
   { key: "velocidade", estagio: "estagioSpe", label: "Velocidade" },
 ]);
 
+const CHAVES_REVIVE = Object.freeze(
+  Object.keys(REMEDIOS).filter((k) => {
+    const efeito = REMEDIOS[k]?.efeito;
+    return !!(efeito?.reviver || efeito?.reviverParty);
+  }),
+);
+
 /** @type {HTMLElement | null} */
 let layer = null;
 /** @type {ReturnType<typeof criarRefs> | null} */
@@ -88,6 +95,10 @@ function atorAtual() {
   return listaParty()[indice] || null;
 }
 
+function desmaiado(ator) {
+  return !!(ator && (ator.morto || ator.hp <= 0));
+}
+
 function criarRefs(root) {
   return {
     root,
@@ -109,6 +120,8 @@ function criarRefs(root) {
     panelMoves: root.querySelector('[data-panel="moves"]'),
     panelItems: root.querySelector('[data-panel="items"]'),
     tabs: root.querySelectorAll("[data-act='aba-status']"),
+    reviveBtn: root.querySelector("[data-status-revive]"),
+    revivePop: root.querySelector("[data-status-revive-pop]"),
   };
 }
 
@@ -151,6 +164,7 @@ function montarShell() {
                 <span class="party-status__bar-value" data-status-exp-num></span>
               </div>
             </div>
+            <button type="button" class="party-status__revive-btn" data-act="abrir-reviver" data-status-revive hidden>Reviver</button>
           </div>
         </div>
         <div class="party-status__section-title">Atributos</div>
@@ -162,6 +176,7 @@ function montarShell() {
       </div>
       <div class="party-status__panel" data-panel="items" hidden data-status-items></div>
     </div>
+    <div class="party-status__revive-pop" data-status-revive-pop hidden></div>
   </div>`;
 
   const root = layer.querySelector(".party-status");
@@ -304,7 +319,10 @@ function sigDeIdentidade(ator) {
 function sigDeVivos(ator) {
   const stages = STATS.map((s) => ator[s.estagio] | 0).join(",");
   const stats = STATS.map((s) => ator.stats?.[s.key] | 0).join(",");
-  return `${Math.round(ator.hp)}|${ator.hpMax}|${ator.exp | 0}|${ator.status || ""}|${ator.morto ? 1 : 0}|${stats}|${stages}`;
+  const revives = desmaiado(ator)
+    ? CHAVES_REVIVE.map((k) => contar(TIPO_ITEM.REMEDIO, k)).join(",")
+    : "";
+  return `${Math.round(ator.hp)}|${ator.hpMax}|${ator.exp | 0}|${ator.status || ""}|${ator.morto ? 1 : 0}|${stats}|${stages}|${revives}`;
 }
 
 function sigDeItens(ator) {
@@ -412,6 +430,16 @@ function patchVivos(ator) {
     refs.ailment.classList.toggle("is-faint", !ator.status && !confuso && !!(ator.morto || ator.hp <= 0));
   }
 
+  if (refs.reviveBtn) {
+    const revives = desmaiado(ator) ? revivesNaBolsa(ator) : [];
+    refs.reviveBtn.hidden = !revives.length;
+    if (!revives.length) fecharPopReviver();
+    else if (!refs.revivePop.hidden) {
+      pintarPopReviver(ator);
+      posicionarPopReviver();
+    }
+  }
+
   for (let i = 0; i < STATS.length; i++) {
     const s = STATS[i];
     const row = refs.stats.querySelector(`[data-stat="${s.key}"]`);
@@ -470,6 +498,89 @@ function medicinaNaBolsa() {
     if (n > 0) out.push({ tipo: TIPO_ITEM.BERRY, key, count: n });
   }
   return out;
+}
+
+function revivesNaBolsa(ator) {
+  const out = [];
+  for (const key of CHAVES_REVIVE) {
+    const n = contar(TIPO_ITEM.REMEDIO, key);
+    if (n > 0 && remedioAjuda(TIPO_ITEM.REMEDIO, key, ator)) {
+      out.push({ tipo: TIPO_ITEM.REMEDIO, key, count: n });
+    }
+  }
+  return out;
+}
+
+function pintarPopReviver(ator) {
+  if (!refs?.revivePop) return;
+  const lista = revivesNaBolsa(ator);
+  refs.revivePop.innerHTML = `<div class="party-status__revive-pop-title">Escolha o item</div>
+    <ul class="party-status__item-list">${lista
+      .map((item) => {
+        const nome = nomeDe(item.tipo, item.key);
+        const dica = descricaoItem(item.tipo, item.key) || "";
+        return `<li class="party-status__item-row">
+          <button type="button" class="party-status__item party-status__revive-item" data-act="usar-reviver" data-tipo="${item.tipo}" data-key="${escHtml(item.key)}" title="${escHtml(nome)} ×${item.count}${dica ? `\n${dica}` : ""}">
+            <span class="party-status__item-icon-wrap">${htmlIcone(item.key, "party-status__item-icon", 32)}</span>
+            <span class="party-status__item-body">
+              <span class="party-status__item-name">${escHtml(nome)}</span>
+              ${dica ? `<span class="party-status__item-meta">${escHtml(dica)}</span>` : ""}
+            </span>
+            <span class="party-status__item-qty">×${item.count}</span>
+          </button>
+        </li>`;
+      })
+      .join("")}</ul>`;
+}
+
+function posicionarPopReviver() {
+  if (!refs?.revivePop || !refs.reviveBtn || refs.revivePop.hidden) return;
+  const margin = 8;
+  const rootRect = refs.root.getBoundingClientRect();
+  const btnRect = refs.reviveBtn.getBoundingClientRect();
+  const pop = refs.revivePop;
+  const pw = pop.offsetWidth;
+  const ph = pop.offsetHeight;
+  let left = btnRect.left - rootRect.left;
+  let top = btnRect.bottom - rootRect.top + 6;
+  if (top + ph > rootRect.height - margin) {
+    top = btnRect.top - rootRect.top - ph - 6;
+  }
+  left = Math.min(Math.max(left, margin), Math.max(margin, rootRect.width - pw - margin));
+  top = Math.min(Math.max(top, margin), Math.max(margin, rootRect.height - ph - margin));
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+
+function abrirPopReviver() {
+  const ator = atorAtual();
+  if (!ator || !refs?.revivePop) return;
+  pintarPopReviver(ator);
+  refs.revivePop.hidden = false;
+  refs.reviveBtn?.classList.add("is-open");
+  posicionarPopReviver();
+  document.addEventListener("keydown", noTeclaPopReviver);
+  document.addEventListener("pointerdown", noPointerForaPopReviver, true);
+}
+
+function fecharPopReviver() {
+  if (!refs?.revivePop || refs.revivePop.hidden) return;
+  refs.revivePop.hidden = true;
+  refs.revivePop.innerHTML = "";
+  refs.reviveBtn?.classList.remove("is-open");
+  document.removeEventListener("keydown", noTeclaPopReviver);
+  document.removeEventListener("pointerdown", noPointerForaPopReviver, true);
+}
+
+function noTeclaPopReviver(ev) {
+  if (ev.key === "Escape") fecharPopReviver();
+}
+
+function noPointerForaPopReviver(ev) {
+  const alvo = ev.target;
+  if (!(alvo instanceof Node)) return;
+  if (refs?.revivePop?.contains(alvo) || refs?.reviveBtn?.contains(alvo)) return;
+  fecharPopReviver();
 }
 
 function pintarPainelItens(ator) {
@@ -562,6 +673,7 @@ function syncPainel(forcarItens = false) {
     pintarRetrato(ator);
     pintarTipos(ator);
     pintarGolpes(ator);
+    fecharPopReviver();
     sigItens = ""; // força refresh de itens ao trocar mon
   }
 
@@ -597,6 +709,24 @@ function noCliqueLayer(ev) {
     fechar();
     return;
   }
+  if (act === "abrir-reviver") {
+    if (refs?.revivePop?.hidden) abrirPopReviver();
+    else fecharPopReviver();
+    return;
+  }
+  if (act === "usar-reviver") {
+    const ator = atorAtual();
+    if (!ator) return;
+    if (usarNoPokemon(btn.dataset.tipo, btn.dataset.key, ator)) {
+      fecharPopReviver();
+      invalidarItens();
+      sigVivos = "";
+      syncPainel(true);
+      avisar();
+    }
+    return;
+  }
+  fecharPopReviver();
   if (act === "aba-status") {
     aba = btn.dataset.tab || "overview";
     aplicarAba();
@@ -668,6 +798,7 @@ export function fecharStatusPokemon() {
 }
 
 function fechar() {
+  fecharPopReviver();
   aberto = false;
   indice = -1;
   estado.statusMonAberto = false;
