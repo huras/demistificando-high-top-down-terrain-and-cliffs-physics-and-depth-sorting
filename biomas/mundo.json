@@ -1899,14 +1899,14 @@
       "id": "sandy-shelf",
       "nome": "Prateleira arenosa",
       "cor": "#c9b07a",
-      "pisoMetros": 232,
-      "faixaMetros": 96,
+      "pisoMetros": -152,
+      "faixaMetros": 960,
       "modo": "unity",
       "superficie": "terra",
       "arvore": 0,
       "mata": 0,
       "transicao": 16,
-      "degrau": 4,
+      "degrau": 1,
       "camada": "mar",
       "nos": [
         {
@@ -1924,7 +1924,7 @@
           "offsetX": 78.6,
           "offsetY": 37.2,
           "inverter": false,
-          "degraus": 6
+          "degraus": 0
         },
         {
           "id": "sandy-shelf-detalhe",
@@ -1941,7 +1941,7 @@
           "offsetX": 97.8,
           "offsetY": 44.900000000000006,
           "inverter": false,
-          "degraus": 2
+          "degraus": 0
         },
         {
           "id": "sandy-shelf-mistura",
@@ -1949,7 +1949,7 @@
           "x": 640,
           "y": 180,
           "amplitude": 1,
-          "mistura": 0.12
+          "mistura": 0.25
         },
         {
           "id": "sandy-shelf-saida",
@@ -1986,14 +1986,14 @@
       "id": "kelp-forest",
       "nome": "Floresta de kelp",
       "cor": "#1a5c4a",
-      "pisoMetros": 40,
-      "faixaMetros": 144,
+      "pisoMetros": -440,
+      "faixaMetros": 1440,
       "modo": "unity",
       "superficie": "terra",
       "arvore": 0,
       "mata": 0,
       "transicao": 16,
-      "degrau": 6,
+      "degrau": 1,
       "camada": "mar",
       "nos": [
         {
@@ -2073,14 +2073,14 @@
       "id": "deep-trench",
       "nome": "Fossa profunda",
       "cor": "#1e3a5f",
-      "pisoMetros": -104,
-      "faixaMetros": 192,
+      "pisoMetros": -616,
+      "faixaMetros": 1600,
       "modo": "unity",
       "superficie": "pedra",
       "arvore": 0,
       "mata": 0,
       "transicao": 14,
-      "degrau": 12,
+      "degrau": 2,
       "camada": "mar",
       "nos": [
         {
@@ -2098,7 +2098,7 @@
           "offsetX": 23.5,
           "offsetY": 73.3,
           "inverter": false,
-          "degraus": 4
+          "degraus": 0
         },
         {
           "id": "deep-trench-detalhe",
