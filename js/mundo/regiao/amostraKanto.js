@@ -44,8 +44,6 @@ const COTA_MONTANHA = 36;
 const COTA_PICO = 54;
 /** Shelf raso perto da praia. */
 const COTA_RASO = 11;
-/** Fundo médio / legado. */
-const COTA_FUNDO = 8;
 /** Bacia profunda (batimetria). */
 const COTA_FOSSA = 4;
 const SEMENTE = 1337;
@@ -169,12 +167,6 @@ function ehRua(lx, ly, zona) {
   return corredor(lx, ly, zona.saidas);
 }
 
-function cotaAgua(zona) {
-  if (!zona) return COTA_FUNDO;
-  const byte = relevoEm(zona.ax, zona.ay);
-  return byte === RELEVO_RASO ? COTA_RASO : COTA_FUNDO;
-}
-
 /**
  * Batimetria authored: shelf perto da costa, bacias longe.
  * Cotas entre COTA_FOSSA e COTA_RASO — não afunda a beira toda.
@@ -197,7 +189,7 @@ function suaveBat(t) {
 
 function cotaRua(zona) {
   if (!zona || zona.tipo === "cidade") return COTA_CIDADE;
-  // Rota de água: deck constante (ponte). Leito fica em hLeito no sample.
+  // Rota de água: deck constante (ponte). Leito = relevo natural (hLeito no sample).
   if (zona.agua) return cotaDeckEstrada(zona);
   if (zona.montanha || relevoEm(zona.ax, zona.ay) === RELEVO_MONTANHA) {
     return Math.max(COTA_MONTANHA, COTA_ESTRADA_MONTANHA);
@@ -367,6 +359,23 @@ function florestaEm(lx, ly, zona) {
   return false;
 }
 
+/** Chão que a célula teria sem a rua (mesmo relevo dos vizinhos fora da ponte). */
+function chaoSobPonte(x, y, lx, ly, zona, perfil) {
+  const h = alturaNatural(x, y, zona, perfil);
+  const par = parBiomaKanto(
+    x,
+    y,
+    perfil.u,
+    perfil.dentroMontanha,
+    h >= COTA_CIDADE && florestaEm(lx, ly, zona),
+    null,
+    false,
+    null,
+    !!zona.densa,
+  );
+  return clampAltura(aplicarDetalheBioma(h, x, y, par, perfil.u, false));
+}
+
 /** x,y em coords locais da ilha. */
 function calcularBase(x, y) {
   const ax = (x / AREA_KANTO) | 0;
@@ -382,11 +391,23 @@ function calcularBase(x, y) {
     zona.tipo === "cidade" && zona.layout ? noFootprint(lx, ly, zona.layout) : false;
   const perfil = perfilCosta(x, y);
 
-  const ponte = !!(rua && zona.tipo === "rota" && zona.agua);
-  const hLeito = ponte ? cotaAgua(zona) : 0;
+  let ponte = !!(rua && zona.tipo === "rota" && zona.agua);
+  let hLeito = 0;
+  let chaoAcimaDoDeck = 0;
+  if (ponte) {
+    const chao = chaoSobPonte(x, y, lx, ly, zona, perfil);
+    // Chão no nível do deck ou acima: não há vão — vira rua comum no relevo.
+    if (chao >= cotaDeckEstrada(zona)) {
+      ponte = false;
+      chaoAcimaDoDeck = chao;
+    } else {
+      hLeito = chao;
+    }
+  }
 
   let h;
   if (rua && zona.tipo === "cidade") h = COTA_CIDADE;
+  else if (chaoAcimaDoDeck) h = chaoAcimaDoDeck;
   else if (rua) h = alturaRua(lx, ly, zona);
   else if (zona.tipo === "cidade") h = alturaCidade(x, y, lx, ly, zona, perfil);
   else h = alturaNatural(x, y, zona, perfil);

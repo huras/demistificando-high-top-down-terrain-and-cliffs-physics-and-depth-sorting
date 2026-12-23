@@ -73,7 +73,8 @@ function amostraAltura(wx, wy) {
   let h;
   if (dentroDoKanto(wx, wy)) {
     const a = amostraKanto(wx, wy);
-    h = a && Number.isFinite(a.h) ? a.h : alturaDoRelevo(wx, wy);
+    const hA = a?.ponte ? a.hLeito : a?.h;
+    h = Number.isFinite(hA) ? hA : alturaDoRelevo(wx, wy);
   } else {
     h = alturaDoRelevo(wx, wy);
   }

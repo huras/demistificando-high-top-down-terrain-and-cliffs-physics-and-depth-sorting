@@ -96,14 +96,16 @@ export function* passosChunk(chunk, seed) {
       // Ponte oca: leito + água até o mar + slab no deck (void entre eles).
       if (amostra?.ponte && amostra.rua) {
         const deck = Math.max(1, amostra.h | 0);
-        const leito = Math.max(1, Math.min(deck - 2, amostra.hLeito | 0));
+        const leito = Math.max(1, Math.min(deck - 1, amostra.hLeito | 0));
         alturas[ly * CHUNK_XZ + lx] = deck;
         preencherColunaSolida(chunk, lx, ly, leito, BLOCO.TERRA);
-        const topoAgua = Math.min(CHUNK_Y, nivel);
-        for (let lz = leito; lz < topoAgua; lz++) {
-          chunk.blocos[((ly * CHUNK_XZ + lx) * CHUNK_Y + lz) | 0] = BLOCO.AGUA;
+        if (leito < nivel) {
+          const topoAgua = Math.min(CHUNK_Y, nivel, deck - 1);
+          for (let lz = leito; lz < topoAgua; lz++) {
+            chunk.blocos[((ly * CHUNK_XZ + lx) * CHUNK_Y + lz) | 0] = BLOCO.AGUA;
+          }
+          chunk.fluido[ly * CHUNK_XZ + lx] = FLUIDO.AGUA;
         }
-        chunk.fluido[ly * CHUNK_XZ + lx] = FLUIDO.AGUA;
         aplicarDeckPonteCelula(chunk, lx, ly, deck, BLOCO.PONTE);
         if ((++coluna & 15) === 0) {
           cronColunas?.pausar();
