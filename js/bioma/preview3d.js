@@ -518,6 +518,11 @@ function aplicarPedido(dados) {
   if (mudouLado) ajustarAlcance();
   const alturas = montarRelevo(dados.bioma, dados.catalogo, dados.seed | 0);
   montarProps(dados.bioma, alturas, dados.seed | 0);
+  const info = document.getElementById("prev-3d-info");
+  if (info) {
+    const niveis = new Set(alturas).size;
+    info.textContent = `Altura ${minBloco}–${maxBloco} blocos · ${niveis} nível(is)`;
+  }
   const id = dados.bioma.id;
   if (id !== idEnquadrado || mudouLado) {
     idEnquadrado = id;
