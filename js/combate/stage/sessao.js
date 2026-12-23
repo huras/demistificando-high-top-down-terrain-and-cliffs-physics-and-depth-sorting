@@ -298,6 +298,7 @@ export function entrarStage(opts) {
       nomeParty: opts.nomePlayer || aliados[0]?.especie?.nome || "Pokémon",
       nomeFoe: opts.nomeFoe || foes[0]?.especie?.nome || "Selvagem",
       onFuga: opts.onFuga || (() => sairStage("fuga")),
+      podeFugir: !estado.historia?.batalhaAtiva,
     });
   }
 

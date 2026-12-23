@@ -1,0 +1,87 @@
+/* Modal de confirmação (js/ui/confirmar.js) — usado no título e no menu do jogo. */
+
+.confirmar {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, #0d0a1f 62%, transparent);
+  backdrop-filter: blur(3px);
+  animation: confirmar-entra 0.16s ease-out;
+}
+
+.confirmar.is-saindo {
+  animation: confirmar-sai 0.16s ease-in forwards;
+}
+
+.confirmar__caixa {
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px 22px 18px;
+  border-radius: var(--radius, 22px);
+  background: var(--paper, #fff);
+  color: var(--ink, #2a2440);
+  box-shadow: var(--shadow);
+  font-family: var(--font, system-ui);
+}
+
+.confirmar__titulo {
+  margin: 0 0 8px;
+  font: 800 1.15rem/1.25 var(--font-title, system-ui);
+}
+
+.confirmar__texto {
+  margin: 0 0 18px;
+  color: var(--ink-2, #5a5478);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.confirmar__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.confirmar__btn {
+  min-width: 112px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper-3, #e6e2f2);
+  color: var(--ink, #2a2440);
+  font: 800 0.95rem var(--font, system-ui);
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.confirmar__btn:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.confirmar__btn:focus-visible {
+  outline: 3px solid var(--purple, #8a5cff);
+  outline-offset: 2px;
+}
+
+.confirmar__btn--sim {
+  background: var(--blue, #3a8cff);
+  color: #fff;
+}
+
+.confirmar__btn--sim.is-perigo {
+  background: var(--red, #ff5a5f);
+}
+
+@keyframes confirmar-entra {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes confirmar-sai {
+  to {
+    opacity: 0;
+  }
+}

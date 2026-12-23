@@ -194,6 +194,18 @@ export async function hidratarEditsDoSave(saveId) {
   }
 }
 
+/**
+ * "Salvar como novo": copia os edits gravados para outro namespace e passa a gravar nele.
+ * @param {string} novo
+ */
+export async function trocarNamespaceEdits(novo) {
+  if (!novo || novo === saveIdEdits) return;
+  await flushEditsIdb();
+  const lista = await listarChunksEditsIdb(saveIdEdits);
+  await gravarChunksEditsIdb(novo, lista);
+  saveIdEdits = novo;
+}
+
 /** Reaplica edits nos chunks já publicados (após boot tardio). */
 export function reaplicarEditsNosChunksCarregados() {
   for (const chunk of chunks.values()) {

@@ -61,12 +61,13 @@ function garantirDom() {
   return raiz;
 }
 
-export function abrirHudChrono({ nomeParty, nomeFoe, onFuga } = {}) {
+export function abrirHudChrono({ nomeParty, nomeFoe, onFuga, podeFugir = true } = {}) {
   const host = garantirDom();
   host.hidden = false;
   host.classList.remove("is-open");
   document.body.classList.add("is-chrono");
-  aoFugir = typeof onFuga === "function" ? onFuga : null;
+  aoFugir = podeFugir && typeof onFuga === "function" ? onFuga : null;
+  host.querySelector("[data-ch-fuga]").hidden = !podeFugir;
   host.querySelector("[data-ch-status]").textContent =
     `${nomeParty || "Pokémon"} vs ${nomeFoe || "Selvagem"}`;
   estadoUi.versaoMenu = -1;

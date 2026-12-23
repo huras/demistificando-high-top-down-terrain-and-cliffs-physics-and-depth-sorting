@@ -23,6 +23,7 @@ import { amostrarLuzCidade } from "../../render/3d/luzes/mapaChao.js";
 import { alfaFadeVis, FADE_VIS_LIMIAR } from "../../render/fadeVis.js";
 import { criarSombraContato3d } from "../../render/3d/sombraContato3d.js";
 import { FOLHA_PLATINUM } from "../catalogo/carregar.js";
+import { ESCALA_FOLHA_4X4, folha4x4, ladoQuadro4x4, quadro4x4 } from "./folha4x4.js";
 import {
   bobPxWalkLateral,
   facingToDirPeople,
@@ -67,6 +68,18 @@ function moldeDaColuna(coluna) {
   if (m) return m;
   m = moldePe(quadroGente(folha, coluna));
   moldes.set(coluna, m);
+  return m;
+}
+
+/** Atores de história usam folha 4x4 própria (`npc.folha4x4` = URL). */
+function moldeDoNpc(npc) {
+  if (!npc.folha4x4) return moldeDaColuna(npc.coluna | 0);
+  const f = folha4x4(npc.folha4x4);
+  if (!f.pronta) return null;
+  let m = moldes.get(npc.folha4x4);
+  if (m) return m;
+  m = moldePe(quadro4x4(f.img, 0, 0), ESCALA_FOLHA_4X4);
+  moldes.set(npc.folha4x4, m);
   return m;
 }
 
@@ -140,16 +153,17 @@ export function sincronizarNpc3d(npcs, yawCam = 0, inclinacao = 0) {
     vivos.add(npc.id);
     let entry = inst.get(npc.id);
     if (!entry) {
-      const molde = moldeDaColuna(npc.coluna | 0);
+      const molde = moldeDoNpc(npc);
       if (!molde) continue;
       const grupo = porBillboard(molde, npc.x, npc.y, { noCartoes: true });
       if (!grupo) continue;
       grupo.name = `npc:${npc.id}`;
       raiz.add(grupo);
       const cartao = grupo.userData.cartao;
+      const lado = npc.folha4x4 ? ladoQuadro4x4(folha4x4(npc.folha4x4).img) : 32;
       const canvas = document.createElement("canvas");
-      canvas.width = 32;
-      canvas.height = 32;
+      canvas.width = lado;
+      canvas.height = lado;
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.magFilter = THREE.NearestFilter;
@@ -216,7 +230,16 @@ export function sincronizarNpc3d(npcs, yawCam = 0, inclinacao = 0) {
       _luzCidade,
     );
 
-    if (entry.ctx && folhaPronta) {
+    if (npc.folha4x4) {
+      const dir = facingToDirPeople(npc.facing, yawCam);
+      const frame = npc.andando ? npc.frame | 0 : 0;
+      const key = `${dir}|${frame}`;
+      if (key !== entry.frameKey) {
+        entry.frameKey = key;
+        quadro4x4(folha4x4(npc.folha4x4).img, dir, frame, entry.canvas);
+        entry.tex.needsUpdate = true;
+      }
+    } else if (entry.ctx && folhaPronta) {
       const dir = facingToDirPeople(npc.facing, yawCam);
       const andando = !!npc.andando;
       const frame = andando ? npc.frame | 0 : 0;

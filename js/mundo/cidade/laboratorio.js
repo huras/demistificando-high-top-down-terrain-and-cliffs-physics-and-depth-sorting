@@ -461,6 +461,30 @@ function gerarBolasIniciais(mesas) {
 
 const PLANTA = montar();
 
+/** NPCs da planta substituídos por atores de história (ex.: Carvalho animado). */
+const npcsOcultos = new Set();
+/** Iniciais que já saíram da mesa (jogador e rivais). */
+const especiesRetiradas = new Set();
+
+export function definirNpcLabOculto(id, oculto) {
+  if (oculto) npcsOcultos.add(id);
+  else npcsOcultos.delete(id);
+}
+
+export function npcLabOculto(id) {
+  return npcsOcultos.has(id);
+}
+
+/** @param {Iterable<string>} especies */
+export function definirEspeciesRetiradas(especies) {
+  especiesRetiradas.clear();
+  for (const sp of especies || []) if (sp) especiesRetiradas.add(sp);
+}
+
+export function especieRetiradaDaMesa(especie) {
+  return especiesRetiradas.has(especie);
+}
+
 /** Recalcula planta.bolas depois que slots.json carrega. */
 export function sincronizarBolasLabDaConfig() {
   const mesas = [];
@@ -597,7 +621,9 @@ export function alvoDoLaboratorio(x, y) {
   }
   if (pc) return { tipo: "pc", ref: pc };
   const oak = PLANTA.npcs[0];
-  if (Math.hypot(px - oak.x, py - oak.y) <= oak.alcance) return { tipo: "npc", ref: oak };
+  if (!npcsOcultos.has(oak.id) && Math.hypot(px - oak.x, py - oak.y) <= oak.alcance) {
+    return { tipo: "npc", ref: oak };
+  }
   let capsula = null;
   let distCapsula = Infinity;
   for (let i = 0; i < PLANTA.capsulas.length; i++) {
@@ -614,6 +640,7 @@ export function alvoDoLaboratorio(x, y) {
   if (capsula) return { tipo: "capsula", ref: capsula };
   for (let i = 1; i < PLANTA.npcs.length; i++) {
     const npc = PLANTA.npcs[i];
+    if (npcsOcultos.has(npc.id)) continue;
     if (Math.hypot(px - npc.x, py - npc.y) <= npc.alcance) return { tipo: "npc", ref: npc };
   }
   // Bolas ficam no centro do tampo; o jogador só chega na borda — detecta pela mesa.
@@ -627,7 +654,7 @@ export function alvoDoLaboratorio(x, y) {
     if (!pertoCaixa(px, py, mesas[m], 1.55)) continue;
     for (let b = 0; b < PLANTA.bolas.length; b++) {
       const item = PLANTA.bolas[b];
-      if ((item.mesaI | 0) !== m) continue;
+      if ((item.mesaI | 0) !== m || especiesRetiradas.has(item.especie)) continue;
       const dist = Math.hypot(px - item.x, py - item.y);
       if (dist < distBola) {
         distBola = dist;
@@ -639,6 +666,7 @@ export function alvoDoLaboratorio(x, y) {
     distBola = 1.85;
     for (let i = 0; i < PLANTA.bolas.length; i++) {
       const item = PLANTA.bolas[i];
+      if (especiesRetiradas.has(item.especie)) continue;
       const dist = Math.hypot(px - item.x, py - item.y);
       if (dist <= distBola) {
         distBola = dist;

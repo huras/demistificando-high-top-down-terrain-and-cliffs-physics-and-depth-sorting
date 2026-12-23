@@ -55,6 +55,7 @@ import {
   defensoresSantuario,
   tickDefensoresSantuario,
 } from "../santuario/defensores.js";
+import { rattatasOpening, tickRattatasOpening } from "../historia/opening/rattatas.js";
 import { dentroDoTerrenoCaverna } from "../caverna/interior/carimbar.js";
 import { selvagensCaverna, tickSelvagensCaverna } from "../caverna/selvagens.js";
 import {
@@ -813,6 +814,7 @@ export function atualizarPopulacao(corpo, dt, relogio) {
   tentarGrama(corpo);
   tickGrama();
   tickDefensoresSantuario();
+  tickRattatasOpening();
   tickSelvagensCaverna();
 }
 
@@ -820,6 +822,7 @@ export function selvagensAtivos() {
   return ativos
     .concat(grama)
     .concat(defensoresSantuario())
+    .concat(rattatasOpening())
     .concat(selvagensCaverna())
     .concat(skyPassersAtivos());
 }

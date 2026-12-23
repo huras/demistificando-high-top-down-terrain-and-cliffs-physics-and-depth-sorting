@@ -1,0 +1,207 @@
+/* Caixa de diálogo de história (js/historia/caixaDialogo.js) + letterbox de cena. */
+
+.hist-dlg {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(16px, 4vh, 40px);
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  width: min(880px, calc(100% - 32px));
+  transform: translateX(-50%);
+  pointer-events: auto;
+  font-family: var(--font);
+}
+
+.hist-dlg[hidden] {
+  display: none;
+}
+
+.hist-dlg.is-aberta {
+  animation: hist-dlg-entra 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.hist-dlg__retrato {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: clamp(96px, 15vw, 168px);
+  aspect-ratio: 1;
+  margin-right: -18px;
+  margin-bottom: 10px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #fff, var(--paper-3));
+  box-shadow: 0 0 0 4px var(--paper), var(--shadow);
+  overflow: hidden;
+}
+
+.hist-dlg__retrato[hidden] {
+  display: none;
+}
+
+.hist-dlg__retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.hist-dlg__caixa {
+  position: relative;
+  flex: 1;
+  min-height: 112px;
+  padding: 26px 28px 22px;
+  border-radius: var(--radius);
+  background: var(--w97);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.hist-dlg.tem-retrato .hist-dlg__caixa {
+  padding-left: 40px;
+}
+
+.hist-dlg__nome {
+  position: absolute;
+  top: -15px;
+  left: 22px;
+  margin: 0;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: var(--stripes), linear-gradient(100deg, var(--orange), var(--orange-d));
+  color: #fff;
+  font: 800 15px / 1.2 var(--font-title);
+  text-shadow: 0 1px 2px #00000040;
+  box-shadow: var(--shadow-sm);
+}
+
+.hist-dlg.tem-retrato .hist-dlg__nome {
+  left: 36px;
+}
+
+.hist-dlg__nome[hidden] {
+  display: none;
+}
+
+.hist-dlg__texto {
+  margin: 0;
+  min-height: 2.9em;
+  font: 700 clamp(15px, 1.6vw, 18px) / 1.5 var(--font);
+  white-space: pre-wrap;
+}
+
+.hist-dlg__escolhas {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.hist-dlg__escolhas[hidden] {
+  display: none;
+}
+
+.hist-dlg__escolha {
+  justify-self: start;
+  min-width: 220px;
+  padding: 9px 18px 9px 30px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: 800 15px var(--font);
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.hist-dlg__escolha::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  border: 6px solid transparent;
+  border-left: 8px solid var(--orange-d);
+  transform: translateY(-50%);
+  opacity: 0;
+}
+
+.hist-dlg__escolha.is-ativa,
+.hist-dlg__escolha:hover {
+  background: color-mix(in srgb, var(--yellow) 32%, var(--paper));
+  transform: translateX(4px);
+}
+
+.hist-dlg__escolha.is-ativa::before {
+  opacity: 1;
+}
+
+.hist-dlg__seta {
+  position: absolute;
+  right: 22px;
+  bottom: 12px;
+  border: 7px solid transparent;
+  border-top: 9px solid var(--orange-d);
+  opacity: 0;
+}
+
+.hist-dlg__seta.is-visivel {
+  opacity: 1;
+  animation: hist-dlg-seta 0.9s ease-in-out infinite;
+}
+
+/* Letterbox durante cenas */
+
+.hist-letterbox {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+}
+
+.hist-letterbox i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #000;
+  transition: height 0.45s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.hist-letterbox i:first-child {
+  top: 0;
+}
+
+.hist-letterbox i:last-child {
+  bottom: 0;
+}
+
+body.is-story-cinema .hist-letterbox i {
+  height: 7vh;
+}
+
+@keyframes hist-dlg-entra {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+}
+
+@keyframes hist-dlg-seta {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hist-dlg.is-aberta,
+  .hist-dlg__seta.is-visivel {
+    animation: none;
+  }
+}

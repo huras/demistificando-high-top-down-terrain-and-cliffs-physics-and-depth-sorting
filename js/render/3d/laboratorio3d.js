@@ -11,6 +11,8 @@ import {
   ORIGEM_LAB_X,
   ORIGEM_LAB_Y,
   ROWS_LAB,
+  especieRetiradaDaMesa,
+  npcLabOculto,
   plantaLaboratorio,
   sincronizarBolasLabDaConfig,
 } from "../../mundo/cidade/laboratorio.js";
@@ -68,6 +70,10 @@ const IDS_PROPS_LAB = Object.freeze([
 ]);
 
 const bolasCura = [];
+/** @type {THREE.Object3D[]} */
+const bolasMesa = [];
+/** @type {Map<string, THREE.Object3D>} */
+const npcsMalha = new Map();
 
 function materialCaixa(cor) {
   const mat = new THREE.MeshLambertMaterial({
@@ -171,6 +177,11 @@ export function atualizarLaboratorio(yaw, inclinacao, px, py) {
       px < ORIGEM_LAB_X + COLS_LAB &&
       py < ORIGEM_LAB_Y + ROWS_LAB);
   atualizarBolasCura(bolasCura, dentro);
+  for (let i = 0; i < bolasMesa.length; i++) {
+    const bola = bolasMesa[i];
+    bola.visible = !especieRetiradaDaMesa(bola.userData.especie);
+  }
+  for (const [id, malha] of npcsMalha) malha.visible = !npcLabOculto(id);
 }
 
 export function montarLaboratorio3d(grupo) {
@@ -250,7 +261,8 @@ export function montarLaboratorio3d(grupo) {
           for (let b = 0; b < planta.bolas.length; b++) {
             if (planta.bolas[b].mesaI === mesaI) especies.push(planta.bolas[b].especie);
           }
-          criarBolasIniciaisNaMesa(inst, especies);
+          const novas = criarBolasIniciaisNaMesa(inst, especies);
+          for (let b = 0; b < novas.length; b++) bolasMesa.push(novas[b]);
           mesaI += 1;
           continue;
         }
@@ -280,6 +292,7 @@ export function montarLaboratorio3d(grupo) {
         if (inst) {
           inst.name = `npc-${npc.id}`;
           sala.add(inst);
+          npcsMalha.set(npc.id, inst);
         }
       }
     }

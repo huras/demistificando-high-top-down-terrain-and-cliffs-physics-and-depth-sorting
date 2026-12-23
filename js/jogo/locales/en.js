@@ -498,5 +498,277 @@ export default {
       "dragon": "Dragon",
       "psychic": "Psychic"
     }
+  },
+  "titulo": {
+    "nomeJogo": "Pokémon BOTW",
+    "logo": {
+      "pre": "An adventure in Kanto",
+      "sub": "Explore, build and uncover the whole region."
+    },
+    "pular": "Press any key to skip",
+    "erroListar": "Could not read the saves stored in this browser.",
+    "erroGravar": "Saving failed. Export a backup as soon as you can.",
+    "home": {
+      "aria": "Main menu",
+      "continuar": "Continue",
+      "novoJogo": "New game",
+      "carregar": "Load game",
+      "qtdSaves": "{n} save(s) in this browser",
+      "importar": "Import save (.json)",
+      "dica": "↑↓ to navigate · Enter to select"
+    },
+    "saves": {
+      "titulo": "Your saves",
+      "voltar": "Back",
+      "importar": "Import",
+      "exportarTodos": "Export all",
+      "personagem": "Trainer {n}",
+      "parceiro": "Partner: {nome}",
+      "qtd": "{n} save(s)",
+      "excluirPersonagem": "Delete trainer"
+    },
+    "cartao": {
+      "titulo": "Save {n}",
+      "time": "Party",
+      "semTime": "No Pokémon in the party yet.",
+      "nivel": "Lv. {n}",
+      "santuarios": "Shrines cleared by type",
+      "tempo": "⏱ {tempo}",
+      "dex": "Pokédex {capturados}/{vistos}",
+      "salvoEm": "Saved {quando}",
+      "nuncaSalvo": "never",
+      "jogar": "Play",
+      "exportar": "Export",
+      "excluir": "Delete"
+    },
+    "local": {
+      "desconhecido": "Unknown location",
+      "perto": "Outskirts of {nome}",
+      "interior": "Inside a building",
+      "selvagem": "The wilds"
+    },
+    "estagio": {
+      "visitLab": "Journey begins",
+      "checkLab": "At the lab",
+      "rescueRoute": "Rescue on Route 1",
+      "rescueBattle": "Battle on Route 1",
+      "sceneThree": "Back to the lab",
+      "parcel": "Oak's parcel",
+      "finalStarter": "Choosing a starter",
+      "trioCeremony": "The rivals choose",
+      "complete": "Free roam",
+      "legacy": "Free roam"
+    },
+    "confirmar": {
+      "sim": "Yes",
+      "nao": "Cancel",
+      "excluir": "Delete",
+      "excluirSlotTitulo": "Delete this save?",
+      "excluirSlotTexto": "Save {n} and its buildings will be erased from this browser. This cannot be undone.",
+      "excluirPersonagemTitulo": "Delete this trainer?",
+      "excluirPersonagemTexto": "All {n} save(s) of this trainer will be erased. This cannot be undone."
+    },
+    "avisos": {
+      "exportado": "Save file downloaded.",
+      "excluido": "Save deleted.",
+      "importado": "{n} save(s) imported.",
+      "importInvalido": "That file is not a valid save.",
+      "falha": "Something went wrong. Please try again."
+    },
+    "menuJogo": {
+      "slotInfo": "Save {n} · {tempo} played · last saved: {quando}",
+      "nuncaSalvo": "not saved yet",
+      "nota": "The game also saves on its own. Saving is disabled during story scenes and battles.",
+      "salvar": "Save",
+      "salvarNovo": "Save as new",
+      "carregarOutro": "Load another save",
+      "voltarTitulo": "Back to title",
+      "confirmarCarregar": "Go to the save list?",
+      "confirmarTitulo": "Back to the title screen?",
+      "confirmarTexto": "The game will be saved now (unless a scene is playing) and the page will reload."
+    }
+  },
+  "historia": {
+    "opening": {
+      "redSceneOne": [
+        "Still no Pokémon.",
+        "Professor Oak isn't here, so standing around is all that's left."
+      ],
+      "blueSceneOne": [
+        "Pfft... Another one...",
+        "Who are you even supposed to be?",
+        "Gramps will only give Pokémon to carefully selected prodigy kids.",
+        "Get lost!"
+      ],
+      "leafSceneOne": [
+        "Professor Oak must be preparing something important.",
+        "I hope he hasn't forgotten us!"
+      ],
+      "redSceneThree": [
+        "We've been waiting in here forever.",
+        "Oak said he'd call us over, but he still hasn't explained why."
+      ],
+      "blueSceneThree": [
+        "First he disappears, then he makes us wait in the back room.",
+        "This better be worth it."
+      ],
+      "leafSceneThree": [
+        "I wonder what Professor Oak is planning.",
+        "He keeps looking toward the lab door like he's waiting for a signal."
+      ],
+      "labScientist": [
+        "Professor Oak left for a field experiment.",
+        "He said he would be back before the starter ceremony."
+      ],
+      "labScientistMarker": [
+        "His field equipment is near Route 1, just north of Pallet Town.",
+        "I'll mark it on your map."
+      ],
+      "labScientistDone": [
+        "The professor should still be near Route 1.",
+        "Follow the marker and be careful."
+      ],
+      "professorRescue": [
+        "Help!",
+        "These Rattatas are much more enthusiastic about fieldwork than I am!"
+      ],
+      "professorPointBag": [
+        "My field bag is right there!",
+        "Go grab a Pokémon from it and help me!"
+      ],
+      "help": "Help!",
+      "checkBag": "Check the bag",
+      "cannotLeaveSeekOak": "I should look for Professor Oak. He is in this area somewhere.",
+      "cannotLeaveHelpOak": "Professor Oak still needs help! I can't leave until those Rattatas are dealt with.",
+      "choicePrompt": "Choose one of the Pokémon from the bag and send it out to help me!",
+      "trialReceived": "You picked {name} for the rescue.",
+      "deploymentTutorial": [
+        "click a party slot or use the Pokémon shortcut to deploy your partner.",
+        "Your Pokémon can fight in real time while you move."
+      ],
+      "rattataAttack": "The Rattatas spot you and charge! Send out your Pokémon!",
+      "outroThanks": [
+        "Thank you for saving me!",
+        "I need to collect my field bag and your temporary partner before we head back to the Lab."
+      ],
+      "professorPraise": [
+        "Both Rattatas are down!",
+        "Excellent work — you stayed calm, read the battlefield, and protected your partner with real mastery."
+      ],
+      "professorMoveAwakening": [
+        "And more: {name} used {move} — a move that partner hadn't shown in the field yet!",
+        "Helping a Pokémon awaken a power early… that's the mark of an excellent Pokémon Trainer."
+      ],
+      "professorLabInvite": "Meet me at my lab — I'd like to show you something.",
+      "returnThanks": [
+        "Thank you again for rescuing me.",
+        "Red, Blue, and Leaf are waiting in the lab, so let's head back."
+      ],
+      "sceneThreeProfessor": [
+        "You handled that emergency brilliantly.",
+        "Now that we're all safe, I have one more important errand for you."
+      ],
+      "finalChoicePrompt": [
+        "Choose your first partner from any Poké Ball on the table.",
+        "Including the one you used on Route 1, if you'd like."
+      ],
+      "finalChoiceDone": [
+        "Your first partner is ready.",
+        "The world outside is waiting, trainer."
+      ],
+      "trioOakCall": [
+        "Red! Blue! Leaf!",
+        "Come to the main lab — it's time you received partners of your own."
+      ],
+      "trioBlueEntrance": [
+        "Took you long enough, Gramps!",
+        "Wait… who's this? Don't tell me you already handed out a Pokémon.",
+        "Hah! So the nobody who stumbled onto Route 1 gets first pick? Don't make me laugh."
+      ],
+      "trioRedReact": [
+        "..."
+      ],
+      "trioLeafChideBlue": [
+        "Blue, enough. They were out there when we weren't — they saved the Professor."
+      ],
+      "trioLeafReact": [
+        "I'm Leaf. We've waited forever for this day… thank you for bringing him back."
+      ],
+      "trioOakOffer": [
+        "Settle down, all of you.",
+        "Each of you will receive a partner Pokémon as well. Choose carefully — these bonds will shape your journeys."
+      ],
+      "trioBlueClaim": [
+        "Obviously I'm taking {name}.",
+        "Type advantage is everything. Watch and learn, rookies."
+      ],
+      "trioRedClaim": [
+        "…",
+        "{name}."
+      ],
+      "trioBlueUneasy": [
+        "…"
+      ],
+      "trioLeafClaim": [
+        "Then I'll go with {name}.",
+        "Same spirit as your partner… but our own path. Let's grow together."
+      ],
+      "trioBlueVow": [
+        "Listen up. From this second on, I'm the one to beat.",
+        "Don't fall behind — or I'll leave every last one of you in the dust."
+      ],
+      "trioRedVow": [
+        "…",
+        "……!"
+      ],
+      "trioLeafVow": [
+        "We'll meet again out there.",
+        "Train hard… and maybe someday we can travel the same road."
+      ],
+      "trioOakSendoff": [
+        "The world outside is vast.",
+        "Grow with your partners — and look after one another, even when you compete."
+      ],
+      "cannotLeaveTrioCeremony": "I should stay — Red, Blue, and Leaf are choosing their partners.",
+      "questOffer": "Before I trust you with a partner, deliver this Parcel to the Poké Mart clerk.",
+      "questReminder": "Still carrying my Parcel? Take it to the Poké Mart in town.",
+      "parcelDelivered": "Oak's Parcel! Thanks — tell the Professor we'll stock the new Poké Balls.",
+      "questComplete": "You delivered the Parcel! You've earned a partner Pokémon.",
+      "choosePrompt": "There are twelve Poké Balls on the table — three each from Kanto, Johto, Hoenn, and Sinnoh. Choose carefully!",
+      "confirmFinalPrompt": "Is {name} the partner you want to start your journey with?",
+      "confirmYes": "Yes",
+      "confirmNo": "No",
+      "nomes": {
+        "oak": "Prof. Oak",
+        "red": "Red",
+        "blue": "Blue",
+        "leaf": "Leaf",
+        "maya": "Maya",
+        "atendente": "Clerk"
+      },
+      "quest": {
+        "titulo": "A journey begins",
+        "visitLab": "Visit Professor Oak's lab in Pallet Town.",
+        "checkLab": "Talk to Maya in the lab.",
+        "rescueRoute": "The Professor is in trouble on Route 1 — go help!",
+        "rescueBattle": "Defeat the Rattata surrounding the Professor!",
+        "sceneThree": "Return to the lab and talk to the Professor.",
+        "parcel": "Deliver Oak's Parcel to the Viridian Poké Mart.",
+        "finalStarter": "Choose your partner at the lab table.",
+        "trioCeremony": "Watch Red, Blue and Leaf choose their partners."
+      },
+      "prompt": {
+        "falar": "Talk",
+        "escolher": "Choose {name}"
+      },
+      "avisos": {
+        "mesaTrancada": "The Professor hasn't released the starters yet.",
+        "bolasNaRota": "The emergency Poké Balls are in the Professor's bag on Route 1.",
+        "pacoteRecebido": "You received Oak's Parcel!",
+        "parceiroDevolvido": "Your temporary partner went back to the Professor.",
+        "parceiroRecebido": "{name} is now your partner!",
+        "bolaOcupada": "That Poké Ball is already taken."
+      }
+    }
   }
 };

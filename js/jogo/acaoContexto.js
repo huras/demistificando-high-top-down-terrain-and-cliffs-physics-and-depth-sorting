@@ -89,9 +89,9 @@ export function acaoContexto(ctx) {
     }
   }
 
-  if (!interior) {
+  {
     const hist = promptHistoria(corpo);
-    if (hist?.entrar) {
+    if (!interior && hist?.entrar) {
       escaladaAte = 0;
       return {
         id: "entrarArmazem",

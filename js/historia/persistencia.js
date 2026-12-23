@@ -24,21 +24,19 @@ function est() {
 
 export function historiaPodeSalvar() {
   const e = obterEstado?.();
-  return !cameraEventoAtiva() && !e?.historia?.cinemaAtiva;
+  return !cameraEventoAtiva() && !e?.historia?.cinemaAtiva && !e?.historia?.batalhaAtiva;
 }
 
 export function serializarHistoria() {
   const h = est().historia || criarHistoriaState();
+  const op = h.opening || {};
   return {
     opening: {
-      active: !!h.opening?.active,
-      stage: h.opening?.stage || OPENING_STAGE.COMPLETE,
-      encounterPhase: h.opening?.encounterPhase || null,
-      encounterComplete: !!h.opening?.encounterComplete,
-      trialSpecies: h.opening?.trialSpecies || null,
-      rivalStarters: h.opening?.rivalStarters || null,
-      trioCinemaPhase: h.opening?.trioCinemaPhase || null,
-      version: h.opening?.version || 2,
+      ...criarOpeningState(),
+      ...op,
+      active: !!op.active,
+      stage: op.stage || OPENING_STAGE.COMPLETE,
+      claimedLabStarters: [...(op.claimedLabStarters || [])],
     },
     rocketCleanupQuestStatus: h.rocketCleanupQuestStatus || ROCKET_CLEANUP.IDLE,
     rocketCleanupTurnedIn: [...(h.rocketCleanupTurnedIn || [])],
@@ -65,20 +63,21 @@ export function hidratarHistoria(bruto, { partyLen = 0 } = {}) {
     return;
   }
   const op = bruto.opening || {};
+  const stage = Object.values(OPENING_STAGE).includes(op.stage) ? op.stage : OPENING_STAGE.VISIT_LAB;
   base.opening = {
     ...criarOpeningState(),
-    active:
-      op.active !== false &&
-      op.stage !== OPENING_STAGE.COMPLETE &&
-      op.stage !== OPENING_STAGE.LEGACY,
-    stage: op.stage || OPENING_STAGE.VISIT_LAB,
-    encounterPhase: op.encounterPhase || null,
-    encounterComplete: !!op.encounterComplete,
-    trialSpecies: op.trialSpecies || null,
-    rivalStarters: op.rivalStarters || null,
-    trioCinemaPhase: op.trioCinemaPhase || null,
-    version: op.version || 2,
+    ...op,
+    active: op.active !== false && stage !== OPENING_STAGE.COMPLETE && stage !== OPENING_STAGE.LEGACY,
+    stage,
+    // Cena interrompida recomeça do início: fases são efêmeras.
+    encounterPhase: null,
+    trioCinemaPhase: null,
+    claimedLabStarters: Array.isArray(op.claimedLabStarters) ? [...op.claimedLabStarters] : [],
   };
+  // Saves antigos que pararam no meio da batalha voltam para a escolha na rota.
+  if (stage === OPENING_STAGE.RESCUE_BATTLE && partyLen === 0) {
+    base.opening.stage = OPENING_STAGE.RESCUE_ROUTE;
+  }
   if (
     base.opening.stage === OPENING_STAGE.COMPLETE ||
     base.opening.stage === OPENING_STAGE.LEGACY

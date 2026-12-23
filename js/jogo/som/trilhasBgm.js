@@ -329,6 +329,14 @@ export const TRILHAS_BGM = Object.freeze({
     "BGM/generated/Petri Glass Room - Pokemon Mansion A.mp3",
     "BGM/generated/Petri Glass Room - Pokemon mansion B.mp3",
   ]),
+  "opening.pallet": Object.freeze(["BGM/1-06. Pallet Town.mp3"]),
+  "opening.rescue": Object.freeze([
+    "BGM/cinematic/Pokemon Diamond and Pearl - A Surprise at the Lake!.mp3",
+  ]),
+  "opening.battle": Object.freeze([
+    "BGM/pool/Pokemon Red Green Blue Yellow - A Trainer Appears (Boy Version).mp3",
+  ]),
+  "opening.route": Object.freeze(["BGM/pool/Pokemon Red Green Blue Yellow - Route 1.mp3"]),
   "hub.mart": Object.freeze([
     "BGM/pool/Pokemon HeartGold and SoulSilver - Poké Mart.mp3",
     "BGM/pool/Pokemon Omega Ruby and Alpha Sapphire - Poke Mart.mp3",

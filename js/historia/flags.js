@@ -8,6 +8,7 @@ export const OPENING_STAGE = Object.freeze({
   SCENE_THREE: "sceneThree",
   PARCEL: "parcel",
   FINAL_STARTER: "finalStarter",
+  TRIO_CEREMONY: "trioCeremony",
   COMPLETE: "complete",
   LEGACY: "legacy",
 });
@@ -19,7 +20,8 @@ export const OPENING_TRANSITIONS = Object.freeze({
   [OPENING_STAGE.RESCUE_BATTLE]: OPENING_STAGE.SCENE_THREE,
   [OPENING_STAGE.SCENE_THREE]: OPENING_STAGE.PARCEL,
   [OPENING_STAGE.PARCEL]: OPENING_STAGE.FINAL_STARTER,
-  [OPENING_STAGE.FINAL_STARTER]: OPENING_STAGE.COMPLETE,
+  [OPENING_STAGE.FINAL_STARTER]: OPENING_STAGE.TRIO_CEREMONY,
+  [OPENING_STAGE.TRIO_CEREMONY]: OPENING_STAGE.COMPLETE,
 });
 
 export const ROCKET_CLEANUP = Object.freeze({
@@ -43,10 +45,13 @@ export function criarOpeningState() {
     encounterPhase: null,
     encounterComplete: false,
     trialSpecies: null,
+    trialBonusMove: null,
     rivalStarters: null,
+    starterSpecies: null,
+    claimedLabStarters: [],
     trioCinemaPhase: null,
     routeOutroLock: false,
-    version: 2,
+    version: 3,
   };
 }
 
@@ -62,5 +67,6 @@ export function criarHistoriaState() {
     warehouseGuardsDefeated: [],
     viridianRocketScene: VIRIDIAN_ROCKET.IDLE,
     cinemaAtiva: false,
+    batalhaAtiva: false,
   };
 }

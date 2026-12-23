@@ -1,6 +1,7 @@
 /** Tick unificado da história. */
 
 import { estado } from "../jogo/estado.js";
+import { t } from "../jogo/i18n.js";
 import { garantirHistoria, registrarEstadoHistoria, hidratarHistoria } from "./persistencia.js";
 import { historiaTravaMovimento } from "./travas.js";
 import { tickOpening, interagirAtorOpening } from "./opening/flow.js";
@@ -8,20 +9,16 @@ import { garantirGuardsWarehouses, garantirJennyViridian, interagirGuard } from 
 import { falarJenny } from "./warehouses/quest.js";
 import { checarSaidaArmazem, interagirTrainerArmazem, promptArmazem, tentarEntrarArmazem } from "./warehouses/entrar.js";
 import { tickOverhearViridian } from "./warehouses/overhear.js";
-import { atorScriptadoPerto } from "./atoresScriptados.js";
+import { atorScriptadoPerto, tickAtoresScriptados } from "./atoresScriptados.js";
+import { tickCenas } from "./roteiro.js";
 
 let bootFeito = false;
 
-export function bootHistoria() {
+/**
+ * @param {object | null} [bruto] blob do save do slot ativo (null = novo jogo)
+ */
+export function bootHistoria(bruto = null) {
   registrarEstadoHistoria(() => estado);
-  // Re-hidrata se o save já veio no blob (carregar rodou antes do register)
-  const bruto = (() => {
-    try {
-      return JSON.parse(localStorage.getItem("demo-jogo-v1") || "null");
-    } catch {
-      return null;
-    }
-  })();
   if (bruto?.historia) {
     hidratarHistoria(bruto.historia, { partyLen: (bruto.party || []).length });
   } else {
@@ -35,9 +32,11 @@ export function bootHistoria() {
 export function tickHistoria(corpo, dt) {
   if (!bootFeito) bootHistoria();
   garantirHistoria();
+  if (!estado.painel && !estado.menuAberto) tickCenas(dt);
+  tickAtoresScriptados(dt);
+  tickOpening(corpo, dt);
   if (!estado.interior) {
     garantirGuardsWarehouses();
-    tickOpening(corpo, dt);
     tickOverhearViridian(corpo, dt);
   } else if (estado.interior.papel === "armazem") {
     checarSaidaArmazem(corpo);
@@ -51,9 +50,8 @@ export function historiaBloqueiaMovimento() {
 /**
  * Interação E/R com atores de história.
  * @param {object} corpo
- * @param {(sp: string) => void} [darPokemon]
  */
-export function interagirHistoria(corpo, darPokemon) {
+export function interagirHistoria(corpo) {
   const ator = atorScriptadoPerto(corpo.x, corpo.y, 1.8);
   if (!ator) {
     if (promptArmazem(corpo)?.entrar) return tentarEntrarArmazem(corpo);
@@ -62,14 +60,14 @@ export function interagirHistoria(corpo, darPokemon) {
   if (ator.role === "officerJenny") return falarJenny();
   if (ator.role?.startsWith("guard")) return interagirGuard(ator);
   if (ator.role === "warehouseTrainer") return interagirTrainerArmazem(ator);
-  if (ator.openingActor) return interagirAtorOpening(ator, darPokemon);
+  if (ator.openingActor) return interagirAtorOpening(ator);
   return false;
 }
 
 export function promptHistoria(corpo) {
   const ator = atorScriptadoPerto(corpo.x, corpo.y, 1.8);
   if (ator) {
-    return { rotulo: "Falar", tecla: "e", ator };
+    return { rotulo: t("historia.opening.prompt.falar"), tecla: "e", ator };
   }
   return promptArmazem(corpo);
 }

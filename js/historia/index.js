@@ -25,9 +25,11 @@ export {
   podeEscolherFinal,
   podeEscolherTrial,
   falarOakLab,
+  falarNpcLabOpening,
+  tentarMesaOpening,
+  tentarEntregarPacoteNaLoja,
   entregarParcelaViridian,
-  concluirFinalStarter,
-  escolherTrial,
+  alvoMapaOpening,
 } from "./opening/flow.js";
 export { onGiovanniGymCleared } from "./warehouses/overhear.js";
 export { listarWarehousesMundo, warehousePerto } from "./warehouses/placement.js";

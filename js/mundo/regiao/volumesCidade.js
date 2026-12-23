@@ -658,9 +658,15 @@ export function saidaDaPorta(v, ox, oy, porta) {
   if (!faixa) return { x: cx, y: oy + v.y1 + 1.15 };
   const px = ox + (faixa.x0 + faixa.x1) * 0.5;
   const py = oy + (faixa.y0 + faixa.y1) * 0.5;
-  if (faixa.y1 >= v.y1) return { x: px, y: oy + v.y1 + 1.15 };
-  if (faixa.y0 <= v.y0) return { x: px, y: oy + v.y0 - 1.15 };
-  if (faixa.x1 >= v.x1) return { x: ox + v.x1 + 1.15, y: py };
+  // Faixa curta (porta embutida) não encosta na parede: vale a parede mais próxima.
+  const dSul = Math.max(0, v.y1 - faixa.y1);
+  const dNorte = Math.max(0, faixa.y0 - v.y0);
+  const dLeste = Math.max(0, v.x1 - faixa.x1);
+  const dOeste = Math.max(0, faixa.x0 - v.x0);
+  const menor = Math.min(dSul, dNorte, dLeste, dOeste);
+  if (menor === dSul) return { x: px, y: oy + v.y1 + 1.15 };
+  if (menor === dNorte) return { x: px, y: oy + v.y0 - 1.15 };
+  if (menor === dLeste) return { x: ox + v.x1 + 1.15, y: py };
   return { x: ox + v.x0 - 1.15, y: py };
 }
 

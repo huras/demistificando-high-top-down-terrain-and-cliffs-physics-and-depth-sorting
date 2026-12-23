@@ -31,6 +31,7 @@ import { cancelarRanged } from "./ranged.js";
 import { npcPorId } from "../npc/runtime.js";
 import { iniciarBatalhaViajante } from "../npc/viajantes/batalha.js";
 import { ancoraDeFalante, sincronizarDialogoBalao } from "./dialogoBalao.js";
+import { avancarCaixaDialogo, tickCaixaDialogo } from "../historia/caixaDialogo.js";
 import { abrirQuestBoard } from "./hud/questBoard/janela.js";
 import {
   acharTomado,
@@ -68,6 +69,7 @@ import { htmlIcone } from "./icones.js";
 import { abrirDex, dexAberta, fecharDex, soltarSimbioseParaTrocaHud, toggleRideSlot, toggleSimbioseSlot, toggleSkillLoadout, toggleStatusMon } from "./apiHud.js";
 import { tratarUtilityHud } from "./hud/bootHud.js";
 import { htmlMochilaMenu } from "./uiMenuPaginas.js";
+import { htmlMenuSave, tratarAcaoMenuSave } from "./menuSave.js";
 import { aoMudarIdioma, definirIdioma, idiomaAtual, t } from "./i18n.js";
 import { ligarJanelaPc, sincronizarJanelaPc } from "./pc/janela.js";
 import { ligarJanelaLoja, sincronizarJanelaLoja } from "./loja/janela.js";
@@ -226,7 +228,9 @@ function noClique(ev) {
   else if (act === "vender") toast(vender(tipo, key, quantidadeLoja({ tipo, key, qtd: Number(btn.dataset.max) || 1, preco: 1 })));
   else if (act === "craft") toast(craftarBola(key));
   else if (act === "movel") colocarSelecionado(key);
-  else if (act === "salvar") salvar();
+  else if (tratarAcaoMenuSave(act)) {
+    /* salvar / salvar como novo / trocar de slot */
+  }
   else if (act === "escolha") escolher(btn.dataset.id);
   else if (act === "seguir") avancarDialogo();
   else if (tratarLoja(act, btn)) {
@@ -559,6 +563,7 @@ export function atualizarLeve(dt = 0.016) {
   tickHudPrevisao();
   tickHudVento(dt);
   if (estado.dialogo) sincronizarDialogoBalao();
+  tickCaixaDialogo(dt);
   // party strip / combat card: tickHudCampo em index.js
 }
 
@@ -639,6 +644,7 @@ function pintarDialogo() {
 export function avancarDialogo() {
   const dlg = estado.dialogo;
   if (!dlg) return;
+  if (dlg.historia && avancarCaixaDialogo()) return;
   if (dlg.escolhas && dlg.i >= dlg.linhas.length - 1) return;
   dlg.i += 1;
   tocarChoose();
@@ -862,7 +868,7 @@ function htmlQuests() {
 }
 
 function htmlSave() {
-  return `<p>O save fica neste navegador.</p><button type="button" data-act="salvar">Salvar agora</button>`;
+  return htmlMenuSave();
 }
 
 function chipCustoMovel(key, amount) {

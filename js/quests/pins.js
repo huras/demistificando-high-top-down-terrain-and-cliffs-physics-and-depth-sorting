@@ -9,11 +9,14 @@ import { obterQuestNpc } from "./escort.js";
 import { objetivoQuadroAtivo } from "./runtime.js";
 import { QUEST_TYPE } from "./tipos.js";
 import { cidadePorId } from "./cidades.js";
+import { alvoMapaOpening } from "../historia/opening/flow.js";
 
 /**
  * @returns {{ x: number, y: number, kind: string, questId: string } | null}
  */
 export function pinMissaoAtiva() {
+  const historia = alvoMapaOpening();
+  if (historia) return { x: historia.x, y: historia.y, kind: "search", questId: "opening" };
   const rec = objetivoQuadroAtivo();
   if (!rec?.posting) return null;
   const p = rec.posting;

@@ -498,5 +498,277 @@ export default {
       "dragon": "Dragão",
       "psychic": "Psíquico"
     }
+  },
+  "titulo": {
+    "nomeJogo": "Pokémon BOTW",
+    "logo": {
+      "pre": "Uma aventura em Kanto",
+      "sub": "Explore, construa e descubra a região inteira."
+    },
+    "pular": "Pressione qualquer tecla para pular",
+    "erroListar": "Não foi possível ler os saves deste navegador.",
+    "erroGravar": "Falha ao gravar o save. Exporte um backup assim que puder.",
+    "home": {
+      "aria": "Menu principal",
+      "continuar": "Continuar",
+      "novoJogo": "Novo jogo",
+      "carregar": "Carregar jogo",
+      "qtdSaves": "{n} save(s) neste navegador",
+      "importar": "Importar save (.json)",
+      "dica": "↑↓ para navegar · Enter para escolher"
+    },
+    "saves": {
+      "titulo": "Seus saves",
+      "voltar": "Voltar",
+      "importar": "Importar",
+      "exportarTodos": "Exportar todos",
+      "personagem": "Treinador {n}",
+      "parceiro": "Parceiro: {nome}",
+      "qtd": "{n} save(s)",
+      "excluirPersonagem": "Excluir treinador"
+    },
+    "cartao": {
+      "titulo": "Save {n}",
+      "time": "Time",
+      "semTime": "Ainda sem Pokémon no time.",
+      "nivel": "Nv. {n}",
+      "santuarios": "Santuários concluídos por tipo",
+      "tempo": "⏱ {tempo}",
+      "dex": "Pokédex {capturados}/{vistos}",
+      "salvoEm": "Salvo em {quando}",
+      "nuncaSalvo": "nunca",
+      "jogar": "Jogar",
+      "exportar": "Exportar",
+      "excluir": "Excluir"
+    },
+    "local": {
+      "desconhecido": "Local desconhecido",
+      "perto": "Arredores de {nome}",
+      "interior": "Dentro de um prédio",
+      "selvagem": "Natureza selvagem"
+    },
+    "estagio": {
+      "visitLab": "Começo da jornada",
+      "checkLab": "No laboratório",
+      "rescueRoute": "Resgate na Rota 1",
+      "rescueBattle": "Batalha na Rota 1",
+      "sceneThree": "Voltar ao laboratório",
+      "parcel": "Encomenda do Professor",
+      "finalStarter": "Escolha do inicial",
+      "trioCeremony": "Escolha dos rivais",
+      "complete": "Jornada livre",
+      "legacy": "Jornada livre"
+    },
+    "confirmar": {
+      "sim": "Sim",
+      "nao": "Cancelar",
+      "excluir": "Excluir",
+      "excluirSlotTitulo": "Excluir este save?",
+      "excluirSlotTexto": "O save {n} e as construções dele serão apagados deste navegador. Isso não pode ser desfeito.",
+      "excluirPersonagemTitulo": "Excluir este treinador?",
+      "excluirPersonagemTexto": "Todos os {n} save(s) deste treinador serão apagados. Isso não pode ser desfeito."
+    },
+    "avisos": {
+      "exportado": "Arquivo de save baixado.",
+      "excluido": "Save excluído.",
+      "importado": "{n} save(s) importado(s).",
+      "importInvalido": "Esse arquivo não é um save válido.",
+      "falha": "Algo deu errado. Tente de novo."
+    },
+    "menuJogo": {
+      "slotInfo": "Save {n} · {tempo} jogados · último save: {quando}",
+      "nuncaSalvo": "ainda não salvo",
+      "nota": "O jogo também salva sozinho. Durante cenas e batalhas da história não dá para salvar.",
+      "salvar": "Salvar",
+      "salvarNovo": "Salvar como novo",
+      "carregarOutro": "Carregar outro save",
+      "voltarTitulo": "Voltar ao título",
+      "confirmarCarregar": "Ir para a lista de saves?",
+      "confirmarTitulo": "Voltar ao título?",
+      "confirmarTexto": "O jogo será salvo agora (exceto no meio de uma cena) e a página vai recarregar."
+    }
+  },
+  "historia": {
+    "opening": {
+      "redSceneOne": [
+        "Ainda estamos sem Pokémon.",
+        "O Professor Carvalho não está aqui, então só resta esperar."
+      ],
+      "blueSceneOne": [
+        "Pfft... Mais um...",
+        "Quem você pensa que é?",
+        "O vovô só dá Pokémon pra prodígios bem escolhidos.",
+        "Cai fora!"
+      ],
+      "leafSceneOne": [
+        "O Professor Carvalho deve estar preparando algo importante.",
+        "Espero que não tenha esquecido da gente!"
+      ],
+      "redSceneThree": [
+        "Estamos esperando aqui dentro há uma eternidade.",
+        "Carvalho disse que nos chamaria, mas ainda não explicou o motivo."
+      ],
+      "blueSceneThree": [
+        "Primeiro ele some, depois faz a gente esperar no fundo do lab.",
+        "É bom isso valer a pena."
+      ],
+      "leafSceneThree": [
+        "O que será que o Professor Carvalho está planejando?",
+        "Ele fica olhando para a porta do lab como se esperasse um sinal."
+      ],
+      "labScientist": [
+        "O Professor Carvalho saiu para um experimento de campo.",
+        "Ele disse que voltaria antes da cerimônia dos iniciais."
+      ],
+      "labScientistMarker": [
+        "O equipamento dele está perto da Rota 1, logo ao norte de Pallet.",
+        "Vou marcar no seu mapa."
+      ],
+      "labScientistDone": [
+        "O professor ainda deve estar perto da Rota 1.",
+        "Siga o marcador e tome cuidado."
+      ],
+      "professorRescue": [
+        "Socorro!",
+        "Esses Rattatas estão levando o trabalho de campo a sério demais!"
+      ],
+      "professorPointBag": [
+        "Minha bolsa de campo está logo ali!",
+        "Vai nela, pega um Pokémon e me ajuda!"
+      ],
+      "help": "Socorro!",
+      "checkBag": "Verificar a bolsa",
+      "cannotLeaveSeekOak": "Eu deveria procurar o Professor Carvalho. Ele está em algum lugar nesta área.",
+      "cannotLeaveHelpOak": "O Professor Carvalho ainda precisa de ajuda! Não posso ir embora enquanto as Rattatas estiverem aí.",
+      "choicePrompt": "Escolha um dos Pokémon da bolsa e envie-o para me ajudar!",
+      "trialReceived": "Você escolheu {name} para o resgate.",
+      "deploymentTutorial": [
+        "clique em um espaço da equipe ou use o atalho de Pokémon para colocar seu parceiro em campo.",
+        "Seu Pokémon luta em tempo real enquanto você se move."
+      ],
+      "rattataAttack": "As Rattatas te veem e avançam! Envie seu Pokémon!",
+      "outroThanks": [
+        "Obrigado por me salvar!",
+        "Preciso pegar minha bolsa de campo e seu parceiro provisório antes de voltarmos ao laboratório."
+      ],
+      "professorPraise": [
+        "Os dois Rattatas foram derrotados!",
+        "Excelente trabalho — você manteve a calma, leu o campo de batalha e protegeu seu parceiro com maestria."
+      ],
+      "professorMoveAwakening": [
+        "E mais: {name} usou {move} — um golpe que esse parceiro ainda não havia demonstrado em campo!",
+        "Fazer um Pokémon despertar um poder antecipado… isso é sinal de um excelente treinador Pokémon."
+      ],
+      "professorLabInvite": "Encontre-me no meu laboratório — gostaria de mostrar algo a você.",
+      "returnThanks": [
+        "Obrigado novamente por me resgatar.",
+        "Red, Blue e Leaf estão esperando no laboratório; vamos voltar pra lá."
+      ],
+      "sceneThreeProfessor": [
+        "Você lidou muito bem com a emergência.",
+        "Agora que estamos seguros, tenho mais um favor importante para você."
+      ],
+      "finalChoicePrompt": [
+        "Escolha seu primeiro parceiro em qualquer Pokébola da mesa.",
+        "Inclusive o que você usou na Rota 1, se quiser."
+      ],
+      "finalChoiceDone": [
+        "Seu primeiro parceiro está pronto.",
+        "O mundo lá fora está esperando, treinador."
+      ],
+      "trioOakCall": [
+        "Red! Blue! Leaf!",
+        "Venham para o lab principal — chegou a hora de vocês receberem seus próprios parceiros."
+      ],
+      "trioBlueEntrance": [
+        "Demorou, hein, vovô!",
+        "Espera… quem é esse? Não me diga que você já entregou um Pokémon.",
+        "Ha! Então o Zé Ninguém que tropeçou na Rota 1 ganha a primeira escolha? Não me faça rir."
+      ],
+      "trioRedReact": [
+        "..."
+      ],
+      "trioLeafChideBlue": [
+        "Blue, chega. Eles estavam lá fora quando a gente não estava — salvaram o Professor."
+      ],
+      "trioLeafReact": [
+        "Eu sou a Leaf. Esperamos pra sempre por este dia… obrigada por trazê-lo de volta."
+      ],
+      "trioOakOffer": [
+        "Acalmem-se, todos vocês.",
+        "Cada um de vocês também vai receber um Pokémon parceiro. Escolham com cuidado — esses laços vão moldar suas jornadas."
+      ],
+      "trioBlueClaim": [
+        "Obviamente eu levo o {name}.",
+        "Vantagem de tipo é tudo. Olhem e aprendam, novatos."
+      ],
+      "trioRedClaim": [
+        "…",
+        "{name}."
+      ],
+      "trioBlueUneasy": [
+        "…"
+      ],
+      "trioLeafClaim": [
+        "Então eu vou de {name}.",
+        "O mesmo espírito do seu parceiro… mas o nosso caminho. Vamos crescer juntos."
+      ],
+      "trioBlueVow": [
+        "Escutem. A partir de agora, eu sou o cara a ser batido.",
+        "Não fiquem pra trás — ou eu deixo todo mundo no pó."
+      ],
+      "trioRedVow": [
+        "…",
+        "……!"
+      ],
+      "trioLeafVow": [
+        "A gente se encontra de novo lá fora.",
+        "Treinem forte… e quem sabe um dia a gente viaje pelo mesmo caminho."
+      ],
+      "trioOakSendoff": [
+        "O mundo lá fora é vasto.",
+        "Cresçam com seus parceiros — e cuidem uns dos outros, mesmo quando competirem."
+      ],
+      "cannotLeaveTrioCeremony": "É melhor eu ficar — Red, Blue e Leaf estão escolhendo seus parceiros.",
+      "questOffer": "Antes de te confiar um parceiro, entregue este Pacote ao atendente do Poké Mart.",
+      "questReminder": "Ainda está com o meu Pacote? Leve até o Poké Mart da cidade.",
+      "parcelDelivered": "O Pacote do Carvalho! Obrigado — diga ao Professor que vamos estocar as novas Pokébolas.",
+      "questComplete": "Você entregou o Pacote! Mereceu um Pokémon parceiro.",
+      "choosePrompt": "Há doze Pokébolas na mesa — três de Kanto, três de Johto, três de Hoenn e três de Sinnoh. Escolha com cuidado!",
+      "confirmFinalPrompt": "É o {name} o parceiro com quem você quer começar a jornada?",
+      "confirmYes": "Sim",
+      "confirmNo": "Não",
+      "nomes": {
+        "oak": "Prof. Carvalho",
+        "red": "Red",
+        "blue": "Blue",
+        "leaf": "Leaf",
+        "maya": "Maya",
+        "atendente": "Atendente"
+      },
+      "quest": {
+        "titulo": "Começo da jornada",
+        "visitLab": "Vá ao laboratório do Professor Carvalho em Pallet.",
+        "checkLab": "Fale com a Maya no laboratório.",
+        "rescueRoute": "O Professor está em apuros na Rota 1 — vá ajudar!",
+        "rescueBattle": "Derrote os Rattata que cercam o Professor!",
+        "sceneThree": "Volte ao laboratório e fale com o Professor.",
+        "parcel": "Entregue o Pacote do Carvalho no Poké Mart de Viridian.",
+        "finalStarter": "Escolha seu parceiro na mesa do laboratório.",
+        "trioCeremony": "Acompanhe Red, Blue e Leaf escolhendo seus parceiros."
+      },
+      "prompt": {
+        "falar": "Falar",
+        "escolher": "Escolher {name}"
+      },
+      "avisos": {
+        "mesaTrancada": "O Professor ainda não liberou os iniciais.",
+        "bolasNaRota": "As Pokébolas de emergência estão na bolsa do Professor, na Rota 1.",
+        "pacoteRecebido": "Você recebeu o Pacote do Carvalho!",
+        "parceiroDevolvido": "Seu parceiro provisório voltou para o Professor.",
+        "parceiroRecebido": "{name} agora é seu parceiro!",
+        "bolaOcupada": "Essa Pokébola já tem dono."
+      }
+    }
   }
 };

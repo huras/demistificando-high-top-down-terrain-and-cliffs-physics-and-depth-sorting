@@ -1204,3 +1204,51 @@ body:has(#teleport-splash:not([hidden])) .poke-sonar-far-cry-tip {
   }
 }
 
+
+/* ---- Página Salvar (js/jogo/menuSave.js) ---------------------------------- */
+.menu-save {
+  display: grid;
+  gap: 12px;
+  max-width: 520px;
+}
+
+.menu-save__info {
+  margin: 0;
+  font: 800 1rem var(--font-title);
+  color: var(--ink);
+}
+
+.menu-save__nota {
+  margin: 0;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.menu-save__acoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.menu-save__acoes button {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 800 0.95rem var(--font);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.menu-save__acoes button:hover,
+.menu-save__acoes button:focus-visible {
+  background: var(--paper-2);
+  transform: translateY(-1px);
+}
+
+.menu-save__acoes button[data-act="salvar"] {
+  background: var(--blue);
+  color: #fff;
+}

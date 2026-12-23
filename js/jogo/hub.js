@@ -14,6 +14,7 @@ import { curarParty, listaParty, reporBolasCura } from "../pokemon/party.js";
 import { tocarCuraCentro } from "./audio.js";
 import { curaOcupada, iniciarCuraMaquina } from "./maquinaCura.js";
 import { abrirPainel, avisar, estado, marcarQuest } from "./estado.js";
+import { tentarEntregarPacoteNaLoja } from "../historia/index.js";
 
 function origemDoPapel(papel) {
   if (papel === "loja") return { x: ORIGEM_LOJA_X, y: ORIGEM_LOJA_Y };
@@ -98,6 +99,7 @@ export function executarAlvoHub(alvo) {
     return;
   }
   if (alvo.tipo === "loja") {
+    if (tentarEntregarPacoteNaLoja()) return;
     if (ehCeladon()) {
       estado.itemGet = "Balcão de Celadon — “Leve pó de cura pra explorar a mansão.”";
       avisar();

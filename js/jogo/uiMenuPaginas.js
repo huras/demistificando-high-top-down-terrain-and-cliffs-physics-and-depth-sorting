@@ -16,6 +16,7 @@ import { contar, estado, temChave, nomeDe } from "./estado.js";
 import { descricaoItem } from "./descricaoItem.js";
 import { htmlIcone } from "./icones.js";
 import { t } from "./i18n.js";
+import { htmlMenuSave } from "./menuSave.js";
 import {
   postagensConcluidas,
   registrosTomados,
@@ -214,5 +215,5 @@ export function htmlQuestsMenu() {
 }
 
 export function htmlSaveMenu() {
-  return `<p>O save fica neste navegador.</p><button type="button" data-act="salvar">Salvar agora</button>`;
+  return htmlMenuSave();
 }

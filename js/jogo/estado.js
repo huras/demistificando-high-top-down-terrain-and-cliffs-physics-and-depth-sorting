@@ -34,6 +34,7 @@ import { hidratarCampo, idsRemovidos, reaplicarCarregados, serializarCampo } fro
 import {
   flushEditsIdb,
   reaplicarEditsNosChunksCarregados,
+  trocarNamespaceEdits,
 } from "../mundo/voxel/storeMundo.js";
 import { anunciarGanho, semearVistosDaBolsa } from "./ganhoItem.js";
 import { nomeDoItem } from "./nomeItem.js";
@@ -88,14 +89,30 @@ import {
   resetEstadoDesafioNinhos,
   serializarDesafioNinhos,
 } from "../pokemon/desafioNinho/index.js";
+import {
+  dadosDaSessao,
+  gravarNaSessao,
+  namespaceEditsDaSessao,
+  salvarComoNovoNaSessao,
+  sessaoAtiva,
+} from "../save/sessao.js";
+import { montarResumoSlot } from "../save/resumo.js";
+import { localDoSave } from "./localDoSave.js";
 
-const CHAVE_SAVE = "demo-jogo-v1";
+const NAMESPACE_EDITS_LEGADO = "demo-jogo-v1";
 const CAIXAS = 8;
 const SLOTS_CAIXA = 30;
 
-/** Id do slot de save atual (localStorage + namespace IndexedDB). */
+/** Namespace dos edits de voxel / caches IndexedDB do slot ativo. */
 export function idSaveAtual() {
-  return CHAVE_SAVE;
+  return namespaceEditsDaSessao() || NAMESPACE_EDITS_LEGADO;
+}
+
+function montarResumoDoSave(dados) {
+  return montarResumoSlot(dados, {
+    dexDe: (key) => especie(key)?.dex || null,
+    localDe: localDoSave,
+  });
 }
 
 function caixasVazias() {
@@ -411,12 +428,7 @@ function normalizarPosicao(p, bruto = null) {
 
 /** Lê só a posição do save (antes do boot do mundo), sem hidratar o resto. */
 export function obterSpawnSalvo() {
-  let bruto = null;
-  try {
-    bruto = JSON.parse(localStorage.getItem(CHAVE_SAVE) || "null");
-  } catch {
-    bruto = null;
-  }
+  const bruto = dadosDaSessao();
   if (estado.posicao) {
     const atual = normalizarPosicao(estado.posicao, bruto);
     if (atual) return atual;
@@ -1050,6 +1062,8 @@ export function uiAberta() {
 export function fecharTopo() {
   if (estado.dialogo) {
     const dlg = estado.dialogo;
+    // Fala de história não fecha no Esc: o roteiro espera o onClose.
+    if (dlg.historia) return true;
     if (dlg.npcRef && !estado.batalhaTreinador) dlg.npcRef.combatHold = false;
     estado.dialogo = null;
     avisar();
@@ -1118,12 +1132,58 @@ function bolsaParaLista() {
   return lista;
 }
 
-export function salvar() {
-  if (estado.historia?.cinemaAtiva) {
-    estado.itemGet = "Não é possível salvar durante uma cena.";
-    avisar();
+/** Bloqueia save no meio de cena / batalha da história (o checkpoint é gravado antes). */
+function saveBloqueado() {
+  return !!(estado.historia?.cinemaAtiva || estado.historia?.batalhaAtiva);
+}
+
+/**
+ * @param {{ silencioso?: boolean }} [opts]
+ */
+export function salvar(opts = {}) {
+  if (saveBloqueado()) {
+    if (!opts.silencioso) {
+      estado.itemGet = "Não é possível salvar durante uma cena.";
+      avisar();
+    }
     return false;
   }
+  const dados = montarDadosSave();
+  if (!gravarNaSessao(dados, montarResumoDoSave(dados))) return false;
+  void flushEditsIdb();
+  if (!opts.silencioso) {
+    estado.itemGet = "Jogo salvo.";
+    tocarSalvar();
+    avisar();
+  }
+  return true;
+}
+
+/** Checkpoint antes de uma cena: grava mesmo com a trava que a cena vai ligar. */
+export function salvarCheckpoint() {
+  if (estado.historia?.cinemaAtiva) return false;
+  const dados = montarDadosSave();
+  return gravarNaSessao(dados, montarResumoDoSave(dados));
+}
+
+/** Grava num slot novo do mesmo personagem e continua jogando nele. */
+export async function salvarComoNovo() {
+  if (saveBloqueado()) return false;
+  const dados = montarDadosSave();
+  const r = await salvarComoNovoNaSessao(dados, montarResumoDoSave(dados));
+  if (!r) return false;
+  await trocarNamespaceEdits(r.namespaceNovo);
+  estado.itemGet = "Novo save criado.";
+  tocarSalvar();
+  avisar();
+  return true;
+}
+
+export function slotAtual() {
+  return sessaoAtiva()?.slot || 0;
+}
+
+function montarDadosSave() {
   registrarParty();
   if (estado.interior?.papel === "casa" && estado.interior.playerHouseId) {
     syncInteriorMoveis(
@@ -1184,30 +1244,22 @@ export function salvar() {
     desafioNinhos: serializarDesafioNinhos(),
     construcao,
     party,
+    tempoJogoMs: Math.round(estado.tempoJogoMs || 0),
   };
-  try {
-    localStorage.setItem(CHAVE_SAVE, JSON.stringify(dados));
-    void flushEditsIdb();
-    estado.itemGet = "Jogo salvo.";
-    tocarSalvar();
-    avisar();
-    return true;
-  } catch {
-    return false;
-  }
+}
+
+/** Soma tempo de jogo (só com o mundo rodando). */
+export function contarTempoJogo(dt) {
+  if (dt > 0 && dt < 1) estado.tempoJogoMs = (estado.tempoJogoMs || 0) + dt * 1000;
 }
 
 export function carregar() {
-  let bruto = null;
-  try {
-    bruto = JSON.parse(localStorage.getItem(CHAVE_SAVE) || "null");
-  } catch {
-    bruto = null;
-  }
+  const bruto = dadosDaSessao();
   if (!bruto) {
     semearInicio();
     return false;
   }
+  estado.tempoJogoMs = Number(bruto.tempoJogoMs) || 0;
   estado.dinheiro = bruto.dinheiro | 0;
   const mapa = itensBolsa();
   mapa.clear();
@@ -1313,7 +1365,7 @@ export function carregar() {
     const ator = atorDoSnapshot(snaps[i]);
     if (ator) atores.push(ator);
   }
-  if (atores.length) substituirParty(atores);
+  substituirParty(atores);
   registrarParty();
   avisar();
   return true;
@@ -1369,6 +1421,7 @@ function semearInicio() {
   if (contarItem("plantFiber") <= 0) ajustarItem("plantFiber", 60, "mudo");
   darChave("pokedex");
   anunciarGanho("pokedex", 1, "mudo");
+  substituirParty([]);
   registrarParty();
 }
 

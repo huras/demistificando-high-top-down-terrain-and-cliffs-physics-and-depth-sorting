@@ -156,8 +156,9 @@ export function sincronizarDialogoBalao() {
   if (!host) return;
 
   const dlg = estado.dialogo;
-  const aberto = !!dlg;
-  document.body.classList.toggle("is-dialogo-open", aberto);
+  document.body.classList.toggle("is-dialogo-open", !!dlg);
+  // Falas de história usam a caixa VN (historia/caixaDialogo.js).
+  const aberto = !!dlg && !dlg.historia;
 
   if (!aberto) {
     if (!host.hidden) {

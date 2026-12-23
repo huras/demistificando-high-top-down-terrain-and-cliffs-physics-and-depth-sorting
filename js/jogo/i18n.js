@@ -54,6 +54,31 @@ export function t(chave, vars) {
   return texto;
 }
 
+function lerNo(tabela, caminho) {
+  const partes = String(caminho).split(".");
+  let no = tabela;
+  for (let i = 0; i < partes.length; i++) {
+    if (!no || typeof no !== "object") return null;
+    no = no[partes[i]];
+  }
+  return no ?? null;
+}
+
+/**
+ * Falas: chave pode ser string ou lista no locale; sempre devolve lista.
+ * @param {string} chave
+ * @param {Record<string, string | number> | null} [vars]
+ * @returns {string[]}
+ */
+export function tLinhas(chave, vars) {
+  const no = lerNo(TABELAS[atual], chave) ?? lerNo(TABELAS["pt-BR"], chave);
+  const lista = Array.isArray(no) ? no : typeof no === "string" ? [no] : [chave];
+  if (!vars || typeof vars !== "object") return lista.slice();
+  return lista.map((linha) =>
+    String(linha).replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? String(vars[k]) : "")),
+  );
+}
+
 export function definirIdioma(codigo) {
   if (!TABELAS[codigo] || codigo === atual) return;
   atual = codigo;

@@ -1,39 +1,26 @@
-/** Textos da opening (pt-BR). */
+/** Textos e rostos da história. A abertura lê `historia.opening.*` nos locales. */
 
+import { t, tLinhas } from "../../jogo/i18n.js";
+
+const RAIZ = "historia.opening";
+
+/** Falas da abertura (sempre lista). */
+export function fala(chave, vars) {
+  return tLinhas(`${RAIZ}.${chave}`, vars);
+}
+
+/** Texto curto da abertura (string). */
+export function texto(chave, vars) {
+  return t(`${RAIZ}.${chave}`, vars);
+}
+
+/** @param {"oak"|"red"|"blue"|"leaf"|"maya"|"atendente"} id */
+export function nomeOpening(id) {
+  return t(`${RAIZ}.nomes.${id}`);
+}
+
+/** Falas fora da abertura (warehouses Rocket) — ainda só pt-BR. */
 export const TXT = Object.freeze({
-  visitLab: "Vá ao laboratório do Professor Carvalho em Pallet.",
-  checkLab: "Fale com o Professor no laboratório.",
-  rescueRoute: "Algo aconteceu na Rota 1 — vá ajudar o Professor!",
-  rescueHelp: [
-    "Socorro! Esses Rattata me cercaram!",
-    "Há uma bolsa com Pokébolas ali — pegue uma e me ajude!",
-  ],
-  rescuePointBag: ["Aquela caixa! As Pokébolas de teste estão dentro."],
-  rescueChoice: ["Escolha uma Pokébola de emergência!"],
-  outroThanks: ["Você salvou minha pesquisa… e a mim!"],
-  outroPraise: ["Esse Pokémon confia em você. Sinto um potencial raro."],
-  outroLabInvite: ["Volte ao laboratório. Preciso apresentar você a três treinadores."],
-  sceneThreeBriefing: [
-    "Red, Blue e Leaf também buscaram Pokémon iniciais.",
-    "Assista — e depois escolha o seu de verdade.",
-  ],
-  redVow: ["Eu vou ser o melhor treinador do mundo!"],
-  blueVow: ["Hmph. Não me atrapalhe, novato."],
-  leafVow: ["Vamos cuidar bem dos nossos Pokémon, ok?"],
-  parcelAsk: [
-    "Leve este pacote até Viridian para mim.",
-    "Quando voltar, escolha seu Pokémon inicial permanente.",
-  ],
-  parcelDone: ["Entregue! Obrigado. Agora escolha seu inicial na mesa."],
-  finalChoice: ["Escolha com cuidado — este Pokémon será seu parceiro."],
-  scientistBrief: [
-    "O Professor saiu para a Rota 1 e ainda não voltou…",
-    "Você poderia verificar se ele está bem?",
-  ],
-  oakIdleLab: [
-    "Bem-vindo ao laboratório!",
-    "Os Pokémon iniciais estão na mesa… mas primeiro preciso da sua ajuda na Rota 1.",
-  ],
   jennyReport: [
     "Armazéns da Equipe Rocket? Conte-me tudo.",
     "Limpe os 8 esconderijos e reporte a cada um que limpar.",
@@ -52,11 +39,17 @@ export function retratoOak(emotion) {
   return `${base}/frontal-shot.png`;
 }
 
-export function retratoRival(id) {
-  if (id === "red") return "/assets/people/retratos/red/frontal-shot.png";
-  if (id === "blue") return "/assets/people/retratos/blue/frontal-shot.png";
-  if (id === "leaf") return "/assets/people/retratos/leaf/frontal-shot.png";
+export function retratoRival(id, emotion) {
+  const base = `/assets/people/retratos/${id}`;
+  if (id === "red" && emotion === "smirk") return `${base}/smirk-shot.png`;
+  if (id === "red" && emotion === "up") return `${base}/looking-up.png`;
+  if (id === "blue" && emotion === "uneasy") return `${base}/unconfortable.png`;
+  if (id === "red" || id === "blue" || id === "leaf") return `${base}/frontal-shot.png`;
   return "";
+}
+
+export function retratoMaya() {
+  return "/assets/people/retratos/prof-aide-maya/frontal-shot.png";
 }
 
 export function retratoRocket(sexo) {

@@ -191,7 +191,14 @@ export async function gravarChunksEditsIdb(saveId, lista) {
 }
 
 /** Apaga todos os edits de um save. */
-export async function limparEditsSaveIdb(saveId) {
+export function limparEditsSaveIdb(saveId) {
+  return limparEditsSavesIdb([saveId]);
+}
+
+/** Apaga os edits de vários saves num cursor só. */
+export async function limparEditsSavesIdb(saveIds) {
+  const ids = new Set((saveIds || []).filter(Boolean));
+  if (!ids.size) return;
   try {
     const db = await abrirDb();
     await new Promise((resolve, reject) => {
@@ -202,10 +209,9 @@ export async function limparEditsSaveIdb(saveId) {
         const cursor = req.result;
         if (!cursor) return;
         const v = cursor.value;
-        if (
-          v?.saveId === saveId ||
-          (typeof v?.id === "string" && v.id.startsWith(`${saveId}|`))
-        ) {
+        const dono =
+          v?.saveId ?? (typeof v?.id === "string" ? v.id.slice(0, v.id.indexOf("|")) : null);
+        if (dono && ids.has(dono)) {
           cursor.delete();
         }
         cursor.continue();

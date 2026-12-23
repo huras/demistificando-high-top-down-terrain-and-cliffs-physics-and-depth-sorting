@@ -66,8 +66,8 @@ export function beginCamTween(corpo, x, y, dist, duration, mode = "tween") {
     c.fromX = nowX;
     c.fromY = nowY;
     c.fromDist = nowDist;
-    c.toX = c.restoreX;
-    c.toY = c.restoreY;
+    c.toX = corpo?.x ?? c.restoreX;
+    c.toY = corpo?.y ?? c.restoreY;
     c.toDist = c.restoreDist;
   } else {
     if (c.mode === "idle") {

@@ -16,7 +16,16 @@ import {
   definirGateAprenderGolpe,
   tratarTeclaAprenderGolpe,
 } from "../pokemon/aprenderGolpeCinema.js";
-import { alternarMudo, atualizarAudio, destravarAudio, estaMudo, sincronizarBgm } from "./audio.js";
+import {
+  alternarMudo,
+  atualizarAudio,
+  definirBgm,
+  destravarAudio,
+  estaMudo,
+  sincronizarBgm,
+  temTrilha,
+} from "./audio.js";
+import { bgmHistoria } from "../historia/bgmHistoria.js";
 import { tickInundar } from "../mundo/agua/inundar.js";
 import { flushEditsIdb } from "../mundo/voxel/storeMundo.js";
 import { tickBlocos } from "./blocos.js";
@@ -41,7 +50,9 @@ import {
   abrirPainel,
   alternarSlot,
   aoMudar,
+  avisar,
   carregar,
+  contarTempoJogo,
   estado,
   fecharTopo,
   registrarParty,
@@ -50,6 +61,7 @@ import {
   soltarSlotVazio,
   uiAberta,
 } from "./estado.js";
+import { aoFalharGravacao, dadosDaSessao, gravarPendenteSincrono } from "../save/sessao.js";
 import { ligarRoda, tickRoda } from "./roda.js";
 import {
   bootHistoria,
@@ -57,7 +69,6 @@ import {
   interagirHistoria,
   historiaBloqueiaMovimento,
 } from "../historia/index.js";
-import { receberEspecie } from "../pokemon/party.js";
 import { desenharSala, ligarSala, moverSala, pertoDe, redimensionarSala } from "./sala.js";
 import { alvoLaboratorio, executarAlvoLaboratorio } from "./laboratorio.js";
 import { alvoDoHub, executarAlvoHub, promptDoHub } from "./hub.js";
@@ -179,7 +190,7 @@ export function montarJogo(opts) {
       !aprenderGolpePendente(),
   );
   carregar();
-  bootHistoria();
+  bootHistoria(dadosDaSessao());
   // Mundo já streamou no outdoor; se o save estava dentro, entra no bolso agora.
   if (opts.corpo) restaurarInteriorSalvo(opts.corpo);
   semearDexParty();
@@ -190,14 +201,20 @@ export function montarJogo(opts) {
   window.addEventListener("pointerdown", destravarAudio, { once: true });
   window.addEventListener("keydown", destravarAudio, { once: true });
   window.addEventListener("beforeunload", () => {
-    salvar();
+    salvar({ silencioso: true });
+    gravarPendenteSincrono();
     void flushEditsIdb();
+  });
+  aoFalharGravacao(() => {
+    estado.itemGet = t("titulo.erroGravar");
+    avisar();
   });
   const rect = viewport?.getBoundingClientRect();
   redimensionarSala(Math.floor(rect?.width || 960), Math.floor(rect?.height || 540));
 }
 
 export function tickJogo(dt, corpo) {
+  contarTempoJogo(dt);
   atualizarCuraMaquina(dt);
   tickGanho(dt);
   definirCorpo(corpo);
@@ -391,15 +408,20 @@ export function tickJogo(dt, corpo) {
     }
     estado.prompt = acaoConsomeE(acao) ? "" : texto;
   }
-  sincronizarBgm({
-    dt,
-    x: corpo.x,
-    y: corpo.y,
-    interior: estado.interior,
-    zona: zonaNoMundo(corpo.x, corpo.y),
-    hora: obterHora(),
-    climaJogo: obterClimaJogo(),
-  });
+  const trilhaHistoria = bgmHistoria();
+  if (trilhaHistoria && temTrilha(trilhaHistoria)) {
+    definirBgm(trilhaHistoria);
+  } else {
+    sincronizarBgm({
+      dt,
+      x: corpo.x,
+      y: corpo.y,
+      interior: estado.interior,
+      zona: zonaNoMundo(corpo.x, corpo.y),
+      hora: obterHora(),
+      climaJogo: obterClimaJogo(),
+    });
+  }
   atualizarAudio(dt, lerMixClima(), !!estado.interior);
   atualizarBillboardsBerry();
   if (estado.itemGet) {
@@ -422,7 +444,7 @@ export function tickJogo(dt, corpo) {
 function executarAcaoE(acao, corpo, porta, alvoLab, alvoHub) {
   if (acao.id === "entrar") tentarEntrar(corpo, porta);
   else if (acao.id === "entrarArmazem" || acao.id === "falarHistoria") {
-    interagirHistoria(corpo, darTrialPokemon);
+    interagirHistoria(corpo);
   } else if (acao.id === "falarSantuario" || acao.id === "entrarSantuario") {
     tentarEntrarSantuario(corpo, acao.stone);
   } else if (acao.id === "chutarPedra") {
@@ -588,10 +610,6 @@ function lerTeclas(corpo) {
   else if (teclaAgora("KeyM")) abrirMapa(corpo.x, corpo.y);
 }
 
-function darTrialPokemon(species) {
-  receberEspecie(species, 5);
-}
-
 function interagir(corpo) {
   destravarAudio();
   if (estado.dialogo) {
@@ -599,7 +617,7 @@ function interagir(corpo) {
     return;
   }
   if (estado.painel || estado.construir || estado.craft || estado.roda) return;
-  if (interagirHistoria(corpo, darTrialPokemon)) return;
+  if (interagirHistoria(corpo)) return;
   if (estado.interior?.sala3d && estado.interior.papel === "lab") {
     const perto = alvoLaboratorio(corpo.x, corpo.y);
     if (perto) executarAlvoLaboratorio(perto);

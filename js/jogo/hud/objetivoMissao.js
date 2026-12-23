@@ -42,7 +42,7 @@ export function pintarObjetivo() {
   }
   const prog =
     ativa.meta > 0 ? ` (${ativa.progresso | 0}/${ativa.meta})` : "";
-  const sig = `${ativa.id}:${ativa.progresso}|${ativa.feita ? 1 : 0}`;
+  const sig = `${ativa.id}:${ativa.progresso}|${ativa.feita ? 1 : 0}|${ativa.texto}`;
   if (sig === assinatura) {
     root.hidden = false;
     return;

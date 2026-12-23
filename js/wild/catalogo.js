@@ -236,6 +236,15 @@ export const CHAVES = Object.freeze({
     venda: 0,
     dica: "Registra os Pokémon encontrados.",
   }),
+  oakParcel: Object.freeze({
+    key: "oakParcel",
+    nome: "Pacote do Carvalho",
+    tipo: TIPO_ITEM.CHAVE,
+    compra: 0,
+    venda: 0,
+    unica: true,
+    dica: "Encomenda do Professor para o Poké Mart de Viridian.",
+  }),
   ballMagnet: Object.freeze({
     key: "ballMagnet",
     nome: "Ímã de Bola",
