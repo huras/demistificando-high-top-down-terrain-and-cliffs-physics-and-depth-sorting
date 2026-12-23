@@ -57,11 +57,14 @@ export function cameraEventoAtiva() {
 export function beginCamTween(corpo, x, y, dist, duration, mode = "tween") {
   if (!cam) cam = criarCam(corpo);
   const c = cam;
-  const nowX = Number.isFinite(c.holdX) ? c.holdX : corpo?.x ?? 0;
-  const nowY = Number.isFinite(c.holdY) ? c.holdY : corpo?.y ?? 0;
-  const nowDist = Number.isFinite(c.holdDist)
-    ? c.holdDist
-    : camera3dRef?.distancia ?? CAMERA3D_DIST_PADRAO;
+  // Ociosa, a câmera segue o corpo: o hold guardado é do evento anterior.
+  const ociosa = c.mode === "idle";
+  const nowX = !ociosa && Number.isFinite(c.holdX) ? c.holdX : corpo?.x ?? c.holdX ?? 0;
+  const nowY = !ociosa && Number.isFinite(c.holdY) ? c.holdY : corpo?.y ?? c.holdY ?? 0;
+  const nowDist =
+    !ociosa && Number.isFinite(c.holdDist)
+      ? c.holdDist
+      : camera3dRef?.distancia ?? c.holdDist ?? CAMERA3D_DIST_PADRAO;
   if (mode === "restore") {
     c.fromX = nowX;
     c.fromY = nowY;

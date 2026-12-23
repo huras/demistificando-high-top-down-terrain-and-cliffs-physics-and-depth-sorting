@@ -24,9 +24,9 @@ export function locaisOpening() {
   if (cacheRota) return cacheRota;
   const pallet = cidade("pallet-town");
   const viridian = cidade("viridian");
-  // Rota 1: entre Pallet (ay 17) e Viridian (ay 11) — área ay 14.
+  // Rota 1: primeira área ao norte de Pallet, logo depois da saída da cidade.
   const routeAx = pallet?.ax ?? 10;
-  const routeAy = 14;
+  const routeAy = (pallet?.ay ?? 17) - 1;
   const professor = mundoDaArea(routeAx, routeAy, CENTRO, CENTRO + 24);
   // A bolsa caiu no caminho de quem vem de Pallet (sul), antes do Carvalho cercado.
   const bag = mundoDaArea(routeAx, routeAy, CENTRO + 1.5, CENTRO + 36);
