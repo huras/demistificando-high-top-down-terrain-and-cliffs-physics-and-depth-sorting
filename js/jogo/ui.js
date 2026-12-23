@@ -82,6 +82,7 @@ import { AREA_KANTO, CENTRO_AREA } from "../mundo/regiao/grafoKanto.js";
 import { amostraKanto, dentroDoKanto } from "../mundo/regiao/amostraKanto.js";
 import { tickTiles } from "../ui/mapa/atlas.js";
 import { pintarMapa } from "../ui/mapa/pintar.js";
+import { centroMinimap } from "../ui/mapa/focoMissao.js";
 import { abrirMapa, mapaAberto } from "../ui/mapa/mapaMundo.js";
 import { ancoraCameraTeleporte, teleporteMapaAmpliado, vistaMapaTeleporte } from "./teleporte.js";
 
@@ -1039,6 +1040,8 @@ function pintarMini() {
   const bw = Math.max(1, Math.round(cssW * (ampliado ? escalaBuf : dpr)));
   const bh = Math.max(1, Math.round(cssH * (ampliado ? escalaBuf : dpr)));
   const ponto = viagem ? { x: viagem.x, y: viagem.y } : pontoMini();
+  const agora = performance.now();
+  const centro = viagem ? ponto : centroMinimap(ponto, agora);
   const ZOOM_PERTO = 1.55;
   let zoomMini = ZOOM_MINI;
   if (viagem) {
@@ -1055,27 +1058,27 @@ function pintarMini() {
     const meioX = cssW / (2 * ZOOM_MINI);
     const meioY = cssH / (2 * ZOOM_MINI);
     tickTiles(
-      ponto.x,
-      ponto.y,
+      centro.x,
+      centro.y,
       ZOOM_MINI,
-      ponto.x - meioX,
-      ponto.y - meioY,
-      ponto.x + meioX,
-      ponto.y + meioY,
+      centro.x - meioX,
+      centro.y - meioY,
+      centro.x + meioX,
+      centro.y + meioY,
     );
   }
   const corpo = corpoRef;
   const rumo = voo ? rumoDaViagem(ponto.x, ponto.y, corpo) : null;
   pintarMapa(tela.getContext("2d"), bw, bh, dpr, {
-    cx: ponto.x,
-    cy: ponto.y,
+    cx: centro.x,
+    cy: centro.y,
     zoom: zoomMini,
     jogadorX: ponto.x,
     jogadorY: ponto.y,
     jogadorDirX: rumo ? rumo.dx : corpo?.dirX ?? 0,
     jogadorDirY: rumo ? rumo.dy : corpo?.dirY ?? 0,
     jogadorFacing: corpo?.facing ?? 0,
-    agora: performance.now(),
+    agora,
     mini: true,
     soVisao: ampliado,
     qualidade: ampliado ? "low" : "high",
