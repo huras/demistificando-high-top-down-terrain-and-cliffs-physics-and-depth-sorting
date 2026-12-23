@@ -30,6 +30,13 @@ const ORIGEM = 8;
 /** Grade do demo 3D, em blocos. A miniatura do nó usa o dobro deste lado. */
 export const DEMO_3D = { lado: LADO, passo: PASSO, origem: ORIGEM };
 
+/** Tamanhos de janela aceitos (blocos por lado). */
+export const LADOS_PREVIA = [48, 96, 160];
+
+let lado = LADO;
+let origemX = ORIGEM;
+let origemY = ORIGEM;
+
 /** @type {HTMLCanvasElement | null} */
 let canvas = null;
 /** @type {THREE.WebGLRenderer | null} */
@@ -195,13 +202,14 @@ function aplicarMateriais(bioma) {
 }
 
 function montarRelevo(bioma, catalogo, seed) {
+  const LADO = lado;
   const alturas = new Float32Array(LADO * LADO);
   minBloco = 99;
   maxBloco = 1;
   for (let iz = 0; iz < LADO; iz++) {
     for (let ix = 0; ix < LADO; ix++) {
       let h = encaixar(
-        alturaBlocos(bioma, ORIGEM + ix * PASSO, ORIGEM + iz * PASSO, seed, catalogo),
+        alturaBlocos(bioma, origemX + ix * PASSO, origemY + iz * PASSO, seed, catalogo),
         bioma.degrau,
       );
       if (bioma?.camada === "mar") {
@@ -259,6 +267,7 @@ function montarRelevo(bioma, catalogo, seed) {
   antigaParede.dispose();
 
   disco.position.set(LADO * 0.5, baseY - 0.03, LADO * 0.5);
+  disco.scale.setScalar(LADO / DEMO_3D.lado);
   aplicarMateriais(bioma);
   return alturas;
 }
@@ -270,8 +279,8 @@ function estiloDe(classe) {
 }
 
 function plantaNaCelula(bioma, ix, iz) {
-  const wx = ORIGEM + ix * PASSO;
-  const wz = ORIGEM + iz * PASSO;
+  const wx = origemX + ix * PASSO;
+  const wz = origemY + iz * PASSO;
   return plantaNoBioma(bioma, wx, wz);
 }
 
@@ -337,8 +346,8 @@ function montarProps(bioma, alturas, seed) {
   limparProps();
   /** @type {Map<string, { lote: object, itens: { x: number, y: number, z: number, s: number }[] }>} */
   const grupos = new Map();
-  for (let iz = 0; iz < LADO; iz++) {
-    for (let ix = 0; ix < LADO; ix++) {
+  for (let iz = 0; iz < lado; iz++) {
+    for (let ix = 0; ix < lado; ix++) {
       const planta = plantaNaCelula(bioma, ix, iz);
       if (!planta) continue;
       const lote = loteSprite(planta.sprite, planta.classe);
@@ -348,12 +357,12 @@ function montarProps(bioma, alturas, seed) {
         grupo = { lote, itens: [] };
         grupos.set(planta.sprite, grupo);
       }
-      const wx = ORIGEM + ix;
-      const wz = ORIGEM + iz;
+      const wx = origemX + ix;
+      const wz = origemY + iz;
       const jx = (hash2(wx, wz, seed + 42) - 0.5) * 0.55;
       const jz = (hash2(wx, wz, seed + 77) - 0.5) * 0.55;
       const variacao = 0.86 + hash2(wx, wz, seed + 19) * 0.28;
-      const y = alturas[iz * LADO + ix] * ALTURA_BLOCO;
+      const y = alturas[iz * lado + ix] * ALTURA_BLOCO;
       grupo.itens.push({ x: ix + 0.5 + jx, y, z: iz + 0.5 + jz, s: variacao });
     }
   }
@@ -439,11 +448,23 @@ function aplicarCamera() {
   sol.target.updateMatrixWorld();
 }
 
+function ajustarAlcance() {
+  const meia = lado * 0.75 + 10;
+  sol.shadow.camera.left = -meia;
+  sol.shadow.camera.right = meia;
+  sol.shadow.camera.top = meia;
+  sol.shadow.camera.bottom = -meia;
+  sol.shadow.camera.far = lado * 2 + 60;
+  sol.shadow.camera.updateProjectionMatrix();
+  cena.fog.near = lado * 1.45;
+  cena.fog.far = lado * 3.2;
+}
+
 function enquadrar(imediato) {
-  const meio = LADO * 0.5;
+  const meio = lado * 0.5;
   const cy = ((minBloco + maxBloco) * 0.5) * ALTURA_BLOCO;
   alvo.set(meio, Math.max(cy, baseY + 1.2), meio);
-  const alcance = Math.max(LADO * 0.9, (maxBloco - minBloco) * ALTURA_BLOCO + 5);
+  const alcance = Math.max(lado * 0.9, (maxBloco - minBloco) * ALTURA_BLOCO + 5);
   distAlvo = Math.max(18, alcance * 1.08);
   azAlvo = 0.65;
   polAlvo = 1.16;
@@ -486,10 +507,19 @@ function quadro(agora) {
 
 function aplicarPedido(dados) {
   if (!pronto || !dados?.bioma) return;
+  const janela = dados.janela;
+  const ladoNovo = LADOS_PREVIA.includes(janela?.lado) ? janela.lado : LADO;
+  const centroX = Number.isFinite(janela?.x) ? Math.round(janela.x) : ORIGEM + LADO / 2;
+  const centroY = Number.isFinite(janela?.y) ? Math.round(janela.y) : ORIGEM + LADO / 2;
+  const mudouLado = ladoNovo !== lado;
+  lado = ladoNovo;
+  origemX = centroX - lado / 2;
+  origemY = centroY - lado / 2;
+  if (mudouLado) ajustarAlcance();
   const alturas = montarRelevo(dados.bioma, dados.catalogo, dados.seed | 0);
   montarProps(dados.bioma, alturas, dados.seed | 0);
   const id = dados.bioma.id;
-  if (id !== idEnquadrado) {
+  if (id !== idEnquadrado || mudouLado) {
     idEnquadrado = id;
     enquadrar(true);
   }
@@ -549,7 +579,7 @@ function aoPonteiroCima(ev) {
 
 function aoRoda(ev) {
   ev.preventDefault();
-  distAlvo = Math.max(10, Math.min(140, distAlvo * Math.exp(ev.deltaY * 0.0014)));
+  distAlvo = Math.max(10, Math.min(lado * 3, distAlvo * Math.exp(ev.deltaY * 0.0014)));
 }
 
 function materialRelevo(parede) {

@@ -452,6 +452,45 @@ button, input, select {
   cursor: grabbing;
 }
 
+.previa-3d__janela {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: rgba(12, 16, 14, 0.7);
+  color: #d7efe0;
+  font-size: 0.72rem;
+}
+
+.previa-3d__janela input {
+  width: 64px;
+}
+
+.previa-3d__janela input,
+.previa-3d__janela select,
+.previa-3d__janela button {
+  border: 1px solid var(--borda);
+  background: #243028;
+  color: #d7efe0;
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 0.72rem;
+}
+
+.previa-3d__janela button {
+  cursor: pointer;
+}
+
+#prev-bioma {
+  cursor: crosshair;
+}
+
 .previa-3d figcaption {
   position: absolute;
   left: 10px;

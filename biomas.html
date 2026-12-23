@@ -60,7 +60,7 @@
       </figure>
       <figure>
         <canvas id="prev-bioma" width="200" height="160"></canvas>
-        <figcaption>Só este bioma</figcaption>
+        <figcaption>Só este bioma · clique move a janela 3D</figcaption>
       </figure>
       <figure class="previa-arvore">
         <div class="previa-arvore__modos" id="prev-arvore-modos">
@@ -73,6 +73,20 @@
     </div>
     <figure class="previa-3d">
       <canvas id="prev-3d" aria-label="Prévia 3D do bioma. Arraste para girar, scroll para zoom."></canvas>
+      <div class="previa-3d__janela" id="prev-janela">
+        <label>X <input id="janela-x" type="number" step="1" /></label>
+        <label>Y <input id="janela-y" type="number" step="1" /></label>
+        <select id="janela-lado" title="Tamanho da janela em blocos">
+          <option value="48">48</option>
+          <option value="96">96</option>
+          <option value="160">160</option>
+        </select>
+        <button type="button" data-passo="oeste" title="Oeste">◀</button>
+        <button type="button" data-passo="norte" title="Norte">▲</button>
+        <button type="button" data-passo="sul" title="Sul">▼</button>
+        <button type="button" data-passo="leste" title="Leste">▶</button>
+        <button type="button" id="janela-sortear" title="Ir para um lugar aleatório">Sortear</button>
+      </div>
       <figcaption>Arraste para girar · scroll para zoom · direito para mover</figcaption>
     </figure>
   </footer>

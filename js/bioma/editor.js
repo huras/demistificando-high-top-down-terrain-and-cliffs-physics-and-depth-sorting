@@ -65,7 +65,16 @@ let fioArraste = null;
 let previewPedido = 0;
 
 const PREVIA_NO_LADO = DEMO_3D.lado * 2;
-const PREVIA_NO_ORIGEM = DEMO_3D.origem - (DEMO_3D.lado * DEMO_3D.passo) / 2;
+/** Blocos por célula do mapa "Só este bioma". */
+const PASSO_ISOLADO = 10;
+const CEL_ISOLADO = 4;
+
+/** Janela da prévia 3D: centro em blocos do mundo + lado. */
+const janela = {
+  x: DEMO_3D.origem + DEMO_3D.lado / 2,
+  y: DEMO_3D.origem + DEMO_3D.lado / 2,
+  lado: DEMO_3D.lado,
+};
 
 function biomaAtual() {
   return dados.biomas[indice];
@@ -794,12 +803,14 @@ function pintarPreviews() {
   }
   let min = 99;
   let max = 1;
-  const cols = Math.ceil(isolado.width / cel);
-  const rows = Math.ceil(isolado.height / cel);
+  const cols = Math.ceil(isolado.width / CEL_ISOLADO);
+  const rows = Math.ceil(isolado.height / CEL_ISOLADO);
   const alturas = new Float32Array(cols * rows);
   for (let py = 0; py < rows; py++) {
     for (let px = 0; px < cols; px++) {
-      const h = avaliarGrafo(bioma, px * 10, py * 10, seed, {
+      const wx = janela.x + (px - cols / 2) * PASSO_ISOLADO;
+      const wy = janela.y + (py - rows / 2) * PASSO_ISOLADO;
+      const h = avaliarGrafo(bioma, wx, wy, seed, {
         metrosPorBloco: Number(dados.metrosPorBloco) || 48,
         metrosPorCelula: Number(dados.metrosPorCelula) || 1000,
       });
@@ -814,9 +825,19 @@ function pintarPreviews() {
       const t = (alturas[py * cols + px] - min) / faixa;
       const c = Math.floor(20 + t * 220);
       ctxB.fillStyle = `rgb(${c},${c},${c})`;
-      ctxB.fillRect(px * cel, py * cel, cel, cel);
+      ctxB.fillRect(px * CEL_ISOLADO, py * CEL_ISOLADO, CEL_ISOLADO, CEL_ISOLADO);
     }
   }
+  const ladoPx = (janela.lado / PASSO_ISOLADO) * CEL_ISOLADO;
+  ctxB.strokeStyle = "#ffcc33";
+  ctxB.lineWidth = 2;
+  ctxB.strokeRect(
+    Math.round(isolado.width / 2 - ladoPx / 2),
+    Math.round(isolado.height / 2 - ladoPx / 2),
+    Math.round(ladoPx),
+    Math.round(ladoPx),
+  );
+  const passoNo = (janela.lado * 2) / PREVIA_NO_LADO;
   const amostras = amostrarNos(
     bioma,
     PREVIA_NO_LADO,
@@ -827,10 +848,10 @@ function pintarPreviews() {
       metrosPorCelula: Number(dados.metrosPorCelula) || 1000,
     },
     {
-      x: DEMO_3D.passo,
-      y: DEMO_3D.passo,
-      origemX: PREVIA_NO_ORIGEM,
-      origemY: PREVIA_NO_ORIGEM,
+      x: passoNo,
+      y: passoNo,
+      origemX: janela.x - janela.lado,
+      origemY: janela.y - janela.lado,
     },
   );
   const miniaturas = nosEl.querySelectorAll("canvas.no__previa");
@@ -842,6 +863,7 @@ function pintarPreviews() {
     bioma,
     catalogo: dados,
     seed,
+    janela: { ...janela },
   });
   atualizarPreviewArvore(bioma);
   atualizarPreviewPedra(bioma?.id || "");
@@ -917,6 +939,57 @@ document.getElementById("apagar-bioma").addEventListener("click", () => {
 escalaEl.addEventListener("input", () => {
   dados.escalaRegiao = Math.max(32, Number(escalaEl.value) || 220);
   pedirPreviews();
+});
+
+const janelaXEl = document.getElementById("janela-x");
+const janelaYEl = document.getElementById("janela-y");
+const janelaLadoEl = document.getElementById("janela-lado");
+
+function moverJanela(x, y) {
+  janela.x = Math.round(x);
+  janela.y = Math.round(y);
+  janelaXEl.value = String(janela.x);
+  janelaYEl.value = String(janela.y);
+  if (dados) pedirPreviews();
+}
+
+janelaXEl.value = String(janela.x);
+janelaYEl.value = String(janela.y);
+janelaLadoEl.value = String(janela.lado);
+
+janelaXEl.addEventListener("change", () => moverJanela(Number(janelaXEl.value) || 0, janela.y));
+janelaYEl.addEventListener("change", () => moverJanela(janela.x, Number(janelaYEl.value) || 0));
+janelaLadoEl.addEventListener("change", () => {
+  janela.lado = Number(janelaLadoEl.value) || DEMO_3D.lado;
+  if (dados) pedirPreviews();
+});
+
+const DIRECOES_JANELA = {
+  oeste: [-1, 0],
+  leste: [1, 0],
+  norte: [0, -1],
+  sul: [0, 1],
+};
+
+document.getElementById("prev-janela").addEventListener("click", (ev) => {
+  const dir = DIRECOES_JANELA[ev.target?.dataset?.passo];
+  if (!dir) return;
+  const passo = janela.lado / 2;
+  moverJanela(janela.x + dir[0] * passo, janela.y + dir[1] * passo);
+});
+
+document.getElementById("janela-sortear").addEventListener("click", () => {
+  const alcance = 20000;
+  moverJanela((Math.random() * 2 - 1) * alcance, (Math.random() * 2 - 1) * alcance);
+});
+
+document.getElementById("prev-bioma").addEventListener("click", (ev) => {
+  const canvas = ev.currentTarget;
+  const px = (ev.offsetX * canvas.width) / Math.max(1, canvas.clientWidth);
+  const py = (ev.offsetY * canvas.height) / Math.max(1, canvas.clientHeight);
+  const dx = ((px - canvas.width / 2) / CEL_ISOLADO) * PASSO_ISOLADO;
+  const dy = ((py - canvas.height / 2) / CEL_ISOLADO) * PASSO_ISOLADO;
+  moverJanela(janela.x + dx, janela.y + dy);
 });
 
 window.addEventListener("keydown", (ev) => {
