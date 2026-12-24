@@ -1,5 +1,5 @@
 /**
- * Laboratório de Pallet. Planta de quatro salas do Pokémon AI (54×36):
+ * Laboratório de Pallet. Planta de quatro salas do Pokémon AI (64×36):
  * cápsulas, mesas de inicial, computadores e a saída com estantes.
  * O mundo fica longe da sala da casa. O voxel e o 3D leem a mesma lista.
  */
@@ -9,7 +9,7 @@ import { definirLocal, preencherColunaSolida } from "../voxel/chunk.js";
 import { BLOCO } from "../voxel/tiposBloco.js";
 import { slotsMesaLabAtuais } from "../../jogo/slotsMesaLabConfig.js";
 
-export const COLS_LAB = 54;
+export const COLS_LAB = 64;
 export const ROWS_LAB = 36;
 export const ORIGEM_LAB_X = 100512;
 export const ORIGEM_LAB_Y = 100000;
@@ -17,6 +17,8 @@ export const ALTURA_PAREDE_LAB = 4;
 
 const MARGEM = 12;
 const CORREDOR = 3;
+/** Comprimento dos corredores sala principal ↔ salas laterais (a espessura segue CORREDOR). */
+const CORREDOR_LATERAL = CORREDOR + 5;
 const PX = 16;
 
 const SPRITE = Object.freeze({
@@ -169,16 +171,16 @@ function escrivaninhaComLivros(lista, esquerda, topo, yaw = 0) {
 
 function salas(cols, rows) {
   const w = 1;
-  const roomW = Math.floor((cols - 2 * CORREDOR) / 3);
+  const roomW = Math.floor((cols - 2 * CORREDOR_LATERAL) / 3);
   const topH = Math.min(Math.max(16, Math.round(roomW * 1.1)), Math.max(16, rows - CORREDOR - 10));
   const aX0 = 0;
   const aX1 = roomW;
   const abX0 = aX1;
-  const abX1 = aX1 + CORREDOR;
+  const abX1 = aX1 + CORREDOR_LATERAL;
   const bX0 = abX1;
   const bX1 = bX0 + roomW;
   const bcX0 = bX1;
-  const bcX1 = bX1 + CORREDOR;
+  const bcX1 = bX1 + CORREDOR_LATERAL;
   const cX0 = bcX1;
   const cX1 = cols;
   const topY1 = topH;
@@ -186,8 +188,8 @@ function salas(cols, rows) {
   const bdY1 = bdY0 + CORREDOR;
   const dY0 = bdY1;
   const dY1 = rows;
-  const dX0 = Math.floor((cols * 2) / 7);
-  const dX1 = Math.ceil((cols * 5) / 7);
+  const dX0 = Math.floor(cols / 2 - roomW * 0.75);
+  const dX1 = Math.ceil(cols / 2 + roomW * 0.75);
   const dCx = (dX0 + dX1) / 2;
   const hCorrY0 = w + Math.max(0, Math.floor((topY1 - w - CORREDOR) * 0.5));
   const hCorrY1 = hCorrY0 + CORREDOR;
