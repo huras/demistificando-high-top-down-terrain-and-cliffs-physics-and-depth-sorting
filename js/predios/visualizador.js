@@ -17,8 +17,12 @@ const arameEl = document.getElementById("arame");
 const rotOriginal = document.getElementById("rotulo-original");
 const rotNovo = document.getElementById("rotulo-novo");
 
+const sombraDuplaEl = document.getElementById("sombra-dupla");
+
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setClearColor(0x121814, 1);
 const cena = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 200);
@@ -28,8 +32,18 @@ controles.target.set(0, 1.4, 0);
 
 cena.add(new THREE.HemisphereLight(0xe8f4ff, 0x3a3128, 1.6));
 const sol = new THREE.DirectionalLight(0xfff4e0, 1.4);
-sol.position.set(6, 12, 8);
+sol.position.set(-7, 12, -5);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 0.5, far: 40 });
+sol.shadow.bias = -0.0005;
+sol.shadow.normalBias = 0.02;
 cena.add(sol);
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.45 }));
+chao.rotation.x = -Math.PI / 2;
+chao.position.y = 0.002;
+chao.receiveShadow = true;
+cena.add(chao);
 const contraluz = new THREE.DirectionalLight(0xcfe0ff, 0.6);
 contraluz.position.set(-6, 8, -10);
 cena.add(contraluz);
@@ -79,6 +93,7 @@ function materialDoJogo(m) {
     color: 0xffffff,
     alphaTest: 0.2,
     side: THREE.FrontSide,
+    shadowSide: THREE.DoubleSide,
   });
   if (novo.map) {
     novo.map.colorSpace = THREE.SRGBColorSpace;
@@ -101,6 +116,8 @@ function prepararModelo(raiz) {
     filho.material = Array.isArray(filho.material)
       ? filho.material.map(materialDoJogo)
       : materialDoJogo(filho.material);
+    filho.castShadow = true;
+    filho.receiveShadow = true;
   });
   for (const mesh of lixo) mesh.parent?.remove(mesh);
   const caixa = new THREE.Box3().setFromObject(raiz);
@@ -121,7 +138,14 @@ function aplicarArame() {
   palco.traverse((filho) => {
     if (!filho.isMesh) return;
     const lista = Array.isArray(filho.material) ? filho.material : [filho.material];
-    for (const m of lista) m.wireframe = arameEl.checked;
+    for (const m of lista) {
+      m.wireframe = arameEl.checked;
+      const lado = sombraDuplaEl.checked ? THREE.DoubleSide : null;
+      if (m.shadowSide !== lado) {
+        m.shadowSide = lado;
+        m.needsUpdate = true;
+      }
+    }
   });
 }
 
@@ -204,6 +228,7 @@ for (const b of document.querySelectorAll("[data-vista]")) {
   b.addEventListener("click", () => irParaVista(b.dataset.vista));
 }
 arameEl.addEventListener("change", aplicarArame);
+sombraDuplaEl.addEventListener("change", aplicarArame);
 
 const _proj = new THREE.Vector3();
 function posicionarRotulo(el, x, y) {

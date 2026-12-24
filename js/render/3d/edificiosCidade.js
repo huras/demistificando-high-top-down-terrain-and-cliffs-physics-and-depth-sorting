@@ -217,6 +217,9 @@ function ajustarMaterial(mat) {
       color: 0xffffff,
       alphaTest: 0.2,
       side: THREE.FrontSide,
+      // Telhados importados são casca sem face de baixo: com FrontSide o
+      // passe de sombra só desenha as costas e o telhado não faz sombra.
+      shadowSide: THREE.DoubleSide,
     });
     if (novo.map) {
       novo.map.colorSpace = THREE.SRGBColorSpace;
