@@ -28,7 +28,6 @@ export {
   falarNpcLabOpening,
   tentarMesaOpening,
   tentarEntregarPacoteNaLoja,
-  entregarParcelaViridian,
   alvoMapaOpening,
 } from "./opening/flow.js";
 export { onGiovanniGymCleared } from "./warehouses/overhear.js";

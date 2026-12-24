@@ -129,21 +129,9 @@ export function falarOakLab() {
   return true;
 }
 
-function noMartDeViridian() {
-  const int = estado.interior;
-  if (int?.papel !== "loja") return false;
-  const loc = locaisOpening();
-  return int.ax === loc.viridianAx && int.ay === loc.viridianAy;
-}
-
-/** Balcão do Poké Mart: se for Viridian com o pacote, a entrega vem antes da loja. */
+/** Balcão do Poké Mart: com o pacote, a entrega vem antes da loja (o marcador leva ao de Pallet). */
 export function tentarEntregarPacoteNaLoja() {
-  if (openingStage() !== S.PARCEL || !noMartDeViridian()) return false;
-  return entregarPacote(avancarOpening);
-}
-
-export function entregarParcelaViridian() {
-  if (openingStage() !== S.PARCEL) return false;
+  if (openingStage() !== S.PARCEL || estado.interior?.papel !== "loja") return false;
   return entregarPacote(avancarOpening);
 }
 
@@ -220,7 +208,7 @@ export function alvoMapaOpening() {
   if (!openingAtiva()) return null;
   const stage = openingStage();
   if (stage === S.RESCUE_ROUTE || stage === S.RESCUE_BATTLE) return locaisOpening().professor;
-  if (stage === S.PARCEL) return portaDaCidade("viridian", "loja");
+  if (stage === S.PARCEL) return portaDaCidade("pallet-town", "loja");
   if (stage === S.CHECK_LAB && estado.interior?.papel === "lab") return null;
   return portaLabPallet();
 }

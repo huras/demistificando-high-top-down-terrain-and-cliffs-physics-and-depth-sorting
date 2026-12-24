@@ -243,7 +243,7 @@ export const CHAVES = Object.freeze({
     compra: 0,
     venda: 0,
     unica: true,
-    dica: "Encomenda do Professor para o Poké Mart de Viridian.",
+    dica: "Encomenda do Professor para o Poké Mart de Pallet.",
   }),
   ballMagnet: Object.freeze({
     key: "ballMagnet",

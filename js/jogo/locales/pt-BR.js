@@ -753,7 +753,7 @@ export default {
         "rescueRoute": "O Professor está em apuros na Rota 1 — vá ajudar!",
         "rescueBattle": "Derrote os Rattata que cercam o Professor!",
         "sceneThree": "Volte ao laboratório e fale com o Professor.",
-        "parcel": "Entregue o Pacote do Carvalho no Poké Mart de Viridian.",
+        "parcel": "Entregue o Pacote do Carvalho no Poké Mart de Pallet.",
         "finalStarter": "Escolha seu parceiro na mesa do laboratório.",
         "trioCeremony": "Acompanhe Red, Blue e Leaf escolhendo seus parceiros."
       },

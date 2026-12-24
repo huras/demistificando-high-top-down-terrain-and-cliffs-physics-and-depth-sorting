@@ -1,13 +1,11 @@
 /** Quest Jenny: descobrir / limpar / entregar 8 warehouses. */
 
 import { estado, avisar } from "../../jogo/estado.js";
-import { OPENING_STAGE, ROCKET_CLEANUP } from "../flags.js";
+import { ROCKET_CLEANUP } from "../flags.js";
 import { garantirHistoria } from "../persistencia.js";
 import { abrirDialogoHistoria } from "../sequenciador.js";
 import { WAREHOUSE_COUNT, getWarehouseDef } from "./catalogo.js";
 import { TXT } from "../opening/textos.js";
-import { entregarParcelaViridian, openingStage } from "../opening/flow.js";
-
 function setHas(arr, id) {
   return Array.isArray(arr) && arr.includes(id);
 }
@@ -91,7 +89,6 @@ function sincronizarQuestJenny() {
 
 export function falarJenny() {
   const h = garantirHistoria();
-  if (openingStage() === OPENING_STAGE.PARCEL && entregarParcelaViridian()) return true;
   sincronizarQuestJenny();
   if (h.rocketCleanupQuestStatus === ROCKET_CLEANUP.IDLE) {
     abrirDialogoHistoria({

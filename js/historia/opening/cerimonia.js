@@ -96,7 +96,7 @@ export function falarOakNoLab(stage, aoAvancar) {
 
 /* ---------- Pacote ---------- */
 
-/** Atendente do Poké Mart de Viridian recebe o pacote. */
+/** Atendente do Poké Mart recebe o pacote. */
 export function entregarPacote(aoAvancar) {
   if (!temChave(PACOTE)) darChave(PACOTE);
   abrirDialogoHistoria({

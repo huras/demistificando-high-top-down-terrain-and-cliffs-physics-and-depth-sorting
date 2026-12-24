@@ -753,7 +753,7 @@ export default {
         "rescueRoute": "The Professor is in trouble on Route 1 — go help!",
         "rescueBattle": "Defeat the Rattata surrounding the Professor!",
         "sceneThree": "Return to the lab and talk to the Professor.",
-        "parcel": "Deliver Oak's Parcel to the Viridian Poké Mart.",
+        "parcel": "Deliver Oak's Parcel to the Pallet Town Poké Mart.",
         "finalStarter": "Choose your partner at the lab table.",
         "trioCeremony": "Watch Red, Blue and Leaf choose their partners."
       },
