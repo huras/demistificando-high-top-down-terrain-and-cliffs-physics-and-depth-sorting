@@ -14,6 +14,13 @@ export const PREDIOS = [
     novo: { base: "assets/models/predios/lab/", arquivo: "modelo.obj" },
   },
   {
+    id: "centro",
+    nome: "Centro Pokémon",
+    nota: "Parede de trás nova: térreo com os painéis da fachada, andar de cima com a faixa das laterais, saguão 2 pra trás.",
+    original: { base: "assets/models/cidade/centro/", arquivo: "modelo.obj" },
+    novo: { base: "assets/models/predios/centro/", arquivo: "modelo.obj" },
+  },
+  {
     id: "pallet-casa-1",
     nome: "Pallet — casa 1",
     nota: "Fundo espelhado da frente: empena, testeira do telhado cruzado, beiral, pilares e janelas (sem porta).",

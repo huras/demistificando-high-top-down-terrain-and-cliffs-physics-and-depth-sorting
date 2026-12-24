@@ -5,7 +5,7 @@
 const GERAL = ["casa-bark", "casa-amigo", "casa-cherry", "casa-guia"];
 
 const FIXOS = {
-  centro: { base: "assets/models/cidade/centro/", arquivo: "modelo.obj" },
+  centro: { base: "assets/models/predios/centro/", arquivo: "modelo.obj" },
   loja: { base: "assets/models/cidade/loja/", arquivo: "modelo.obj" },
   lab: { base: "assets/models/predios/lab/", arquivo: "modelo.obj" },
   ginasio: { base: "assets/models/cidade/ginasio/", arquivo: "modelo.obj" },
