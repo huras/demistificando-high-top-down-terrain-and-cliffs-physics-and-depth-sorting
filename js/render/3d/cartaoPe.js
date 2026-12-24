@@ -7,7 +7,7 @@ import { ALTURA_PRACA } from "../../mundo/regiao/amostraKanto.js";
 import { aplicarEscalaCartao } from "./escalaVertical.js";
 import { geometriaNoPe } from "./billboard/indice.js";
 import { pivoDaImagem } from "../pivoPe.js";
-import { aplicarLuzBillboard, FOLGA_CHAO_DECAL } from "./ceu/luzBillboard.js";
+import { aplicarLuzBillboard } from "./ceu/luzBillboard.js";
 import { aplicarLuzCidade } from "./luzes/mapaChao.js";
 import { fotoCuraMaquina } from "../../jogo/maquinaCura.js";
 import { QTD_SLOTS_CURA, slotsCuraAtuais } from "../../jogo/slotsCuraConfig.js";
@@ -74,11 +74,36 @@ export function moldePe(tela, escala = 1) {
   return { geo, material: materialSprite(tela) };
 }
 
+/**
+ * Decal deitado no chão: profundidade da própria geometria e sem gravar depth,
+ * senão a profundidade em coluna (pivô no centro do decal) cobre quem pisa atrás dele.
+ */
+function materialChao(tela) {
+  const tex = new THREE.CanvasTexture(tela);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  const mat = new THREE.MeshLambertMaterial({
+    map: tex,
+    transparent: true,
+    alphaTest: 0.12,
+    side: THREE.FrontSide,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+  aplicarLuzCidade(mat);
+  return mat;
+}
+
 export function moldeChao(tela) {
   const largura = tela.width / PX;
   const altura = tela.height / PX;
   const geo = new THREE.PlaneGeometry(largura, altura);
-  return { geo, material: materialSprite(tela, FOLGA_CHAO_DECAL) };
+  return { geo, material: materialChao(tela) };
 }
 
 export function emPe(grupo) {
@@ -113,6 +138,7 @@ export function porChao(molde, x, z) {
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(x, ALTURA_PRACA + 0.14, z);
   mesh.receiveShadow = true;
+  mesh.renderOrder = -1;
   return mesh;
 }
 

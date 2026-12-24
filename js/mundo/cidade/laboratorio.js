@@ -19,6 +19,7 @@ const MARGEM = 12;
 const CORREDOR = 3;
 /** Comprimento dos corredores sala principal ↔ salas laterais (a espessura segue CORREDOR). */
 const CORREDOR_LATERAL = CORREDOR + 5;
+const FRENTE_ESCRIVANINHA = 1.15;
 const PX = 16;
 
 const SPRITE = Object.freeze({
@@ -303,7 +304,7 @@ function montar() {
   escrivaninhaComLivros(moveis, a.x0 + 0.55, a.y1 - 2.45, Math.PI / 2);
   const cura = carimbar(moveis, SPRITE.cura, a.x1 - 2.65, a.y1 - 4.35, { acao: "cura" });
 
-  escrivaninhaComLivros(moveis, bMeio.x - 1, b.y0 + 0.4, 0);
+  const mesaOak = escrivaninhaComLivros(moveis, bMeio.x - 1, b.y0 + 0.4, 0);
   const mesa = SPRITE.mesa;
   const corredor = 2.4;
   const xsMesa = [bMeio.x - corredor / 2 - mesa.w / 2, bMeio.x + corredor / 2 + mesa.w / 2];
@@ -373,7 +374,8 @@ function montar() {
   const bolas = gerarBolasIniciais(mesas);
 
   const npcs = [
-    { ...NPCS[0], x: bMeio.x, y: b.y0 + 2.55 },
+    // O OBJ da escrivaninha é centrado no footY e tem ~1.3 de fundo: o Carvalho fica na frente dele.
+    { ...NPCS[0], x: bMeio.x, y: mesaOak.footY + FRENTE_ESCRIVANINHA },
     { ...NPCS[1], x: a.x0 + 3.15, y: a.y1 - 1.55 },
     { ...NPCS[2], x: dMeio.x - 1.1, y: dMeio.y - 0.35 },
     { ...NPCS[3], x: c.x0 + 3.1, y: cMeio.y + 1.35 },
