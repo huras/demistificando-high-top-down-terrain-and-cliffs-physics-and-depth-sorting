@@ -3,14 +3,35 @@
  * dos guardiões de santuário): parados em volta dele até a batalha começar.
  */
 import { CHUNK_Y } from "../../config.js";
+import { estado } from "../../jogo/estado.js";
 import { alturaSobPes } from "../../fisica/colisao.js";
 import { criarAtor } from "../../pokemon/ator.js";
 import { especie } from "../../pokemon/dados.js";
 import { PERFIL_A_PE } from "../../navegacao/perfilMovimento.js";
+import { OPENING_STAGE } from "../flags.js";
 import { locaisOpening } from "./locais.js";
 
 const NIVEL = 3;
 const RAIO_CERCO = 1.9;
+/** Raio sem ninho/grama em volta do Carvalho: cobre a bolsa, a arena e o agro dos selvagens. */
+const RAIO_SEM_SELVAGEM = 56;
+
+const ESTAGIOS_ATE_RESGATE = new Set([
+  OPENING_STAGE.VISIT_LAB,
+  OPENING_STAGE.CHECK_LAB,
+  OPENING_STAGE.RESCUE_ROUTE,
+  OPENING_STAGE.RESCUE_BATTLE,
+]);
+
+/** Selvagens comuns ficam longe do Carvalho até o resgate terminar. */
+export function zonaSemSelvagemOpening(x, y) {
+  const op = estado.historia?.opening;
+  if (!op?.active || !ESTAGIOS_ATE_RESGATE.has(op.stage)) return false;
+  const p = locaisOpening().professor;
+  const dx = x - p.x;
+  const dy = y - p.y;
+  return dx * dx + dy * dy < RAIO_SEM_SELVAGEM * RAIO_SEM_SELVAGEM;
+}
 
 /** @type {object[]} */
 const rattatas = [];
