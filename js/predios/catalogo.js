@@ -47,4 +47,18 @@ export const PREDIOS = [
     },
     novo: { base: "assets/models/predios/pallet-casa-2/", arquivo: "modelo.obj" },
   },
+  {
+    id: "fazenda-casa",
+    nome: "Fazenda MooMoo — casa",
+    nota: "Celeiro: parede de trás espelhada (porta tapada), janelas, empena por dentro do beiral e testeira do telhado. Anexo: parede de toras, janela e testeira da laje.",
+    original: { base: "assets/models/hgss/MooMoo Farm House/", arquivo: "MooMoo Farm.obj" },
+    novo: { base: "assets/models/predios/fazenda-casa/", arquivo: "modelo.obj" },
+  },
+  {
+    id: "fazenda-silo",
+    nome: "Fazenda MooMoo — silo",
+    nota: "Sexto lado do hexágono: base, parede, anel, janela e água do telhado.",
+    original: { base: "assets/models/hgss/MooMoo Farm Silo/", arquivo: "MooMoo Farm Silo.obj" },
+    novo: { base: "assets/models/predios/fazenda-silo/", arquivo: "modelo.obj" },
+  },
 ];

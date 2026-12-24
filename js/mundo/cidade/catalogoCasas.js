@@ -26,14 +26,8 @@ const FIXOS = {
 
 /** Modelos HGSS só pra sítios outdoor (fazenda) — não entram no stream das cidades. */
 const SITE_FIXOS = {
-  "moomoo-farm": {
-    base: "assets/models/hgss/MooMoo Farm House/",
-    arquivo: "MooMoo Farm.obj",
-  },
-  "moomoo-farm-silo": {
-    base: "assets/models/hgss/MooMoo Farm Silo/",
-    arquivo: "MooMoo Farm Silo.obj",
-  },
+  "moomoo-farm": { base: "assets/models/predios/fazenda-casa/", arquivo: "modelo.obj" },
+  "moomoo-farm-silo": { base: "assets/models/predios/fazenda-silo/", arquivo: "modelo.obj" },
   "pokemon-day-care": {
     base: "assets/models/hgss/Pokemon Day Care/",
     arquivo: "Pokemon Day Care.obj",
