@@ -131,6 +131,19 @@ export function quadroGente(img, coluna) {
   return tela;
 }
 
+/** Um quadro de uma folha própria em grade (ex.: 3×4 do Diamond/Pearl). */
+export function quadroFolha(img, folha) {
+  const w = Math.floor(img.width / folha.cols);
+  const h = Math.floor(img.height / folha.lins);
+  const tela = document.createElement("canvas");
+  tela.width = w;
+  tela.height = h;
+  const ctx = tela.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, folha.col * w, folha.lin * h, w, h, 0, 0, w, h);
+  return tela;
+}
+
 export function girarCartoes(yaw, inclinacao) {
   for (let i = 0; i < cartoes.length; i++) {
     cartoes[i].rotation.x = inclinacao;

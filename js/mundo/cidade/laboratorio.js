@@ -50,6 +50,15 @@ export const INICIAIS_LAB = Object.freeze([
   "piplup",
 ]);
 
+/** Cientista mulher do Diamond/Pearl (folha 3×4), a mesma das assistentes do Pokémon AI. */
+const FOLHA_CIENTISTA_F = Object.freeze({
+  url: "/assets/people/dp-npcs/char-03.png",
+  cols: 3,
+  lins: 4,
+  col: 2,
+  lin: 1,
+});
+
 const NPCS = Object.freeze([
   Object.freeze({
     id: "oak",
@@ -74,6 +83,7 @@ const NPCS = Object.freeze([
     sexo: "female",
     origem: "platinum",
     coluna: 43,
+    folha: FOLHA_CIENTISTA_F,
     retrato: "/assets/people/retratos/prof-aide-elena/frontal-shot.png",
     alcance: 1.2,
     fala: Object.freeze([
@@ -88,6 +98,7 @@ const NPCS = Object.freeze([
     sexo: "female",
     origem: "platinum",
     coluna: 43,
+    folha: FOLHA_CIENTISTA_F,
     retrato: "/assets/people/retratos/prof-aide-maya/frontal-shot.png",
     alcance: 1.2,
     presente: "lab-bolas-maya",
@@ -107,6 +118,7 @@ const NPCS = Object.freeze([
     sexo: "female",
     origem: "platinum",
     coluna: 43,
+    folha: FOLHA_CIENTISTA_F,
     retrato: "/assets/people/retratos/prof-aide-rina/frontal-shot.png",
     alcance: 1.2,
     fala: Object.freeze([

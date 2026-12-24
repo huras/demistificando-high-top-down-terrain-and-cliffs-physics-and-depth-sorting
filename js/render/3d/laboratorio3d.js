@@ -26,6 +26,7 @@ import {
   moldePe,
   porBillboard,
   porChao,
+  quadroFolha,
   quadroGente,
   recortar,
   facesParedeInterior,
@@ -196,10 +197,15 @@ export function montarLaboratorio3d(grupo) {
     return pedidos.get(url);
   }
   const chaves = Object.keys(RECORTE);
+  const urlsFolhaNpc = [...new Set(planta.npcs.filter((n) => n.folha).map((n) => n.folha.url))];
+  const folhasNpc = Promise.all(urlsFolhaNpc.map(pedir)).then(
+    (imgs) => new Map(urlsFolhaNpc.map((url, i) => [url, imgs[i]])),
+  );
   return Promise.all([
     ...chaves.map((id) => pedir(RECORTE[id].url)),
     pedir(FOLHA_PISO),
     pedir(FOLHA_GENTE),
+    folhasNpc,
     carregarMoldesProps(IDS_PROPS_LAB),
     carregarSlotsMesaLab(),
   ]).then((imagens) => {
@@ -208,7 +214,8 @@ export function montarLaboratorio3d(grupo) {
     let cursor = 0;
     for (let i = 0; i < chaves.length; i++) porUrl.set(RECORTE[chaves[i]].url, imagens[cursor++]);
     const pisoImg = imagens[cursor++];
-    const gente = imagens[cursor];
+    const gente = imagens[cursor++];
+    const imgFolhaNpc = imagens[cursor];
     const moldes = new Map();
     const moldesChao = new Map();
     for (let i = 0; i < chaves.length; i++) {
@@ -287,8 +294,13 @@ export function montarLaboratorio3d(grupo) {
       const moldeNpc = new Map();
       for (let i = 0; i < planta.npcs.length; i++) {
         const npc = planta.npcs[i];
-        if (!moldeNpc.has(npc.coluna)) moldeNpc.set(npc.coluna, moldePe(quadroGente(gente, npc.coluna)));
-        const inst = porBillboard(moldeNpc.get(npc.coluna), ORIGEM_LAB_X + npc.x, ORIGEM_LAB_Y + npc.y);
+        const imgFolha = npc.folha ? imgFolhaNpc.get(npc.folha.url) : null;
+        const chave = imgFolha ? npc.folha.url : npc.coluna;
+        if (!moldeNpc.has(chave)) {
+          const tela = imgFolha ? quadroFolha(imgFolha, npc.folha) : quadroGente(gente, npc.coluna);
+          moldeNpc.set(chave, moldePe(tela));
+        }
+        const inst = porBillboard(moldeNpc.get(chave), ORIGEM_LAB_X + npc.x, ORIGEM_LAB_Y + npc.y);
         if (inst) {
           inst.name = `npc-${npc.id}`;
           sala.add(inst);
