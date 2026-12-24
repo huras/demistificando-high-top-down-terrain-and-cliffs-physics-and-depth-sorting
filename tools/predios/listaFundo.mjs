@@ -2,16 +2,31 @@
  * Prédios fechados por fecharFundo.mjs. `id` é o id do jogo (partes.json,
  * catalogoCasas.js); a saída vai pra assets/models/predios/<id>/modelo.obj.
  * Ajustes opcionais: zFrente, zFundo, planoTelhado, semPlanoTelhado,
- * semLocal, ignorarMat, ignorarIdx.
+ * semLocal, ignorarMat, ignorarIdx, remendos ({ idx, x: [x0, x1] }: face da
+ * fachada copiada pro fundo esticada em x, pra vãos atrás de alpendres).
  *
  * Fora daqui (pedem script próprio, como fecharFazenda.mjs): Pensão Pokémon
- * (L com quintal cercado), museu (complexo em L) e coliseu (arena aberta).
+ * (L com quintal cercado), museu (fecharMuseu.mjs) e coliseu (arena aberta).
  */
 const hgss = "assets/models/hgss";
 
 export const PREDIOS_FUNDO = [
   { id: "ginasio", nome: "Ginásio", pasta: "assets/models/cidade/ginasio", obj: "modelo.obj" },
-  { id: "mansao", nome: "Mansão", pasta: "assets/models/cidade/mansao", obj: "modelo.obj" },
+  // Laterais partidas em z -23: a moda pegava o meio da casa, o fundo é -40.
+  // Água de trás (z -44..-25) é mais deitada que o filtro de telhado: plano fixo.
+  // Atrás do alpendre (x -22..22) vai o trecho de parede x -46..-22, duas vezes.
+  {
+    id: "mansao",
+    nome: "Mansão",
+    pasta: "assets/models/cidade/mansao",
+    obj: "modelo.obj",
+    zFundo: -40,
+    planoTelhado: -21.5,
+    remendos: [
+      { idx: 139, x: [-22, 0] },
+      { idx: 139, x: [0, 22] },
+    ],
+  },
   { id: "condominio", nome: "Condomínio Celadon", pasta: `${hgss}/Celadon Condominiums`, obj: "Celadon Condominiums.obj" },
   { id: "ruina", nome: "Ruína", pasta: "assets/models/cidade/ruina", obj: "modelo.obj" },
   { id: "casa-bark", nome: "Casa Bark", pasta: "assets/models/cidade/casa-bark", obj: "modelo.obj" },

@@ -71,5 +71,12 @@ export const PREDIOS = [
     original: { base: "assets/models/hgss/MooMoo Farm Silo/", arquivo: "MooMoo Farm Silo.obj" },
     novo: { base: "assets/models/predios/fazenda-silo/", arquivo: "modelo.obj" },
   },
+  {
+    id: "museu",
+    nome: "Museu",
+    nota: "Parede de trás do salão principal: fachada espelhada e, atrás da rotunda, o trecho vizinho esticado.",
+    original: { base: "assets/models/cidade/museu/", arquivo: "modelo.obj" },
+    novo: { base: "assets/models/predios/museu/", arquivo: "modelo.obj" },
+  },
   ...FECHADOS_EM_LOTE,
 ];

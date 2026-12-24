@@ -9,7 +9,7 @@ const FIXOS = {
   loja: { base: "assets/models/predios/loja/", arquivo: "modelo.obj" },
   lab: { base: "assets/models/predios/lab/", arquivo: "modelo.obj" },
   ginasio: { base: "assets/models/predios/ginasio/", arquivo: "modelo.obj" },
-  museu: { base: "assets/models/cidade/museu/", arquivo: "modelo.obj" },
+  museu: { base: "assets/models/predios/museu/", arquivo: "modelo.obj" },
   coliseu: { base: "assets/models/cidade/coliseu/", arquivo: "modelo.obj" },
   mansao: { base: "assets/models/predios/mansao/", arquivo: "modelo.obj" },
   condominio: { base: "assets/models/predios/condominio/", arquivo: "modelo.obj" },

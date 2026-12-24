@@ -228,6 +228,19 @@ function fechar(cfg) {
     if (acrescentar(g, f, plano) && doTelhado) noTelhado++;
   }
 
+  // Vão no fundo onde a frente tem um corpo avançado (alpendre): um trecho
+  // vizinho da fachada esticado pra faixa [x0, x1].
+  const porIndice = [];
+  for (const g of modelo.grupos) for (const f of g.faces) if (indiceDe.has(f)) porIndice[indiceDe.get(f)] = { g, f };
+  for (const { idx, x: [x0, x1] } of cfg.remendos || []) {
+    const { g, f } = porIndice[idx];
+    const [a, b] = faixa(f, 0);
+    const [espelhada] = espelharZ([f], m.planoParede);
+    for (const q of espelhada) q.p[0] = x0 + ((q.p[0] - a) * (x1 - x0)) / (b - a);
+    grupoDe(modelo, `fundo_${g.mat}`, g.mat).faces.push(espelhada);
+    novas++;
+  }
+
   const destino = path.join(raiz, "assets/models/predios", cfg.id);
   const usados = new Set(modelo.grupos.filter((g) => g.faces.length).map((g) => g.mat));
   modelo.mtllib = "modelo.mtl";
