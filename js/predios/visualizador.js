@@ -173,7 +173,7 @@ async function abrirPredio(item) {
   notaEl.textContent = item.nota || "";
   try {
     const [original, novo] = await Promise.all([carregarObj(item.original), carregarObj(item.novo)]);
-    atual = { item, original, novo };
+    atual = { item, original, novo: novo === original ? novo.clone(true) : novo };
     montarPalco();
     statusEl.textContent = item.nome;
   } catch (erro) {

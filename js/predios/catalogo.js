@@ -13,4 +13,24 @@ export const PREDIOS = [
     },
     novo: { base: "assets/models/predios/lab/", arquivo: "modelo.obj" },
   },
+  {
+    id: "pallet-casa-1",
+    nome: "Pallet — casa 1",
+    nota: "Fundo espelhado da frente: empena, testeira do telhado cruzado, beiral, pilares e janelas (sem porta).",
+    original: {
+      base: "assets/models/hgss/Pallet Town Houses/Pallet Town House 1/",
+      arquivo: "Pallet Town House.obj",
+    },
+    novo: { base: "assets/models/predios/pallet-casa-1/", arquivo: "modelo.obj" },
+  },
+  {
+    id: "pallet-casa-2",
+    nome: "Pallet — casa 2",
+    nota: "Fundo espelhado da frente: empena, testeira do telhado cruzado, beiral, pilares e janelas (sem porta nem caixa de correio).",
+    original: {
+      base: "assets/models/hgss/Pallet Town Houses/Pallet Town House 2/",
+      arquivo: "Pallet Town House 2.obj",
+    },
+    novo: { base: "assets/models/predios/pallet-casa-2/", arquivo: "modelo.obj" },
+  },
 ];

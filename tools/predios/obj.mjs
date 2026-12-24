@@ -18,8 +18,9 @@ export function lerObj(arquivo) {
       grupo = { nome: p[1] || `g${modelo.grupos.length}`, mat: "", faces: [] };
       modelo.grupos.push(grupo);
     } else if (p[0] === "usemtl") {
-      if (!grupo) {
-        grupo = { nome: `g${modelo.grupos.length}`, mat: "", faces: [] };
+      if (!grupo || grupo.faces.length) {
+        const nome = grupo ? `${grupo.nome.replace(/_m\d+$/, "")}_m${modelo.grupos.length}` : `g${modelo.grupos.length}`;
+        grupo = { nome, mat: "", faces: [] };
         modelo.grupos.push(grupo);
       }
       grupo.mat = p[1];

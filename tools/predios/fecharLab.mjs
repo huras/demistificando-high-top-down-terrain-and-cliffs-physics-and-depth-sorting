@@ -22,12 +22,15 @@ const BAIXO = [0, -1, 0];
 const modelo = lerObj(path.join(ORIGEM, "Oak Pokemon Research Lab.obj"));
 
 // Face interna da platibanda da frente vinha com lambert1 (textura inexistente).
+// Troca no lugar: partes.json marca faces pelo índice da linha `f`, então
+// nada do original muda de posição e tudo que é novo vai pro fim do arquivo.
 const lambert = modelo.grupos.find((g) => g.mat === "lambert1");
-if (lambert) lambert.faces = [];
-const p04 = grupoDe(modelo, "polygon10", "mt_okl04");
-p04.faces.push(
-  retangulo([[48, 56, 21], [-48, 56, 21], [-48, 64, 21], [48, 64, 21]], [0.84, -0.86, 0.85, -0.91], TRAS),
-);
+if (lambert) {
+  lambert.mat = "mt_okl04";
+  lambert.faces = [
+    retangulo([[48, 56, 21], [-48, 56, 21], [-48, 64, 21], [48, 64, 21]], [0.84, -0.86, 0.85, -0.91], TRAS),
+  ];
+}
 
 // Parede de trás: quinas (mt_okl07) + miolo (mt_okl06), igual às laterais.
 const quina = grupoDe(modelo, "fundo_quina", "mt_okl07");
@@ -61,7 +64,7 @@ detalhe.faces.push(
 );
 
 // Chaminé: face de trás e chanfros que faltavam.
-const chamine = grupoDe(modelo, "polygon9", "mt_okl05");
+const chamine = grupoDe(modelo, "fundo_chamine", "mt_okl05");
 chamine.faces.push(
   retangulo([[25, 65, -10.5], [37, 65, -10.5], [37, 81, -10.5], [25, 81, -10.5]], [0.25, -0.97, 0.32, -0.03], TRAS),
   face([[23, 65, -8.67], [25, 65, -10.5], [25, 81, -10.5], [23, 81, -8.33]], [[0.41, -0.97], [0.41, -0.97], [0.41, -0.03], [0.41, -0.03]], [-1, 0, -1]),

@@ -7,10 +7,7 @@ const GERAL = ["casa-bark", "casa-amigo", "casa-cherry", "casa-guia"];
 const FIXOS = {
   centro: { base: "assets/models/cidade/centro/", arquivo: "modelo.obj" },
   loja: { base: "assets/models/cidade/loja/", arquivo: "modelo.obj" },
-  lab: {
-    base: "assets/models/hgss/Oak Pokemon Research Lab/",
-    arquivo: "Oak Pokemon Research Lab.obj",
-  },
+  lab: { base: "assets/models/predios/lab/", arquivo: "modelo.obj" },
   ginasio: { base: "assets/models/cidade/ginasio/", arquivo: "modelo.obj" },
   museu: { base: "assets/models/cidade/museu/", arquivo: "modelo.obj" },
   coliseu: { base: "assets/models/cidade/coliseu/", arquivo: "modelo.obj" },
@@ -56,9 +53,9 @@ const SITE_FIXOS = {
   },
 };
 
-function casa(pasta, arquivo) {
+function casa(pasta, arquivo, id = null) {
   return {
-    id: arquivo.replace(/\.obj$/i, "").replace(/\s+/g, "-").toLowerCase(),
+    id: id || arquivo.replace(/\.obj$/i, "").replace(/\s+/g, "-").toLowerCase(),
     base: pasta.endsWith("/") ? pasta : `${pasta}/`,
     arquivo,
   };
@@ -66,8 +63,8 @@ function casa(pasta, arquivo) {
 
 const POR_CIDADE = {
   "pallet-town": [
-    casa("assets/models/hgss/Pallet Town Houses/Pallet Town House 1", "Pallet Town House.obj"),
-    casa("assets/models/hgss/Pallet Town Houses/Pallet Town House 2", "Pallet Town House 2.obj"),
+    casa("assets/models/predios/pallet-casa-1", "modelo.obj", "pallet-town-house"),
+    casa("assets/models/predios/pallet-casa-2", "modelo.obj", "pallet-town-house-2"),
   ],
   viridian: [
     casa("assets/models/hgss/Viridian City Houses/Viridian City House 1", "Viridian City House.obj"),
