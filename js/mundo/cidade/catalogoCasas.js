@@ -8,20 +8,17 @@ const FIXOS = {
   centro: { base: "assets/models/predios/centro/", arquivo: "modelo.obj" },
   loja: { base: "assets/models/predios/loja/", arquivo: "modelo.obj" },
   lab: { base: "assets/models/predios/lab/", arquivo: "modelo.obj" },
-  ginasio: { base: "assets/models/cidade/ginasio/", arquivo: "modelo.obj" },
+  ginasio: { base: "assets/models/predios/ginasio/", arquivo: "modelo.obj" },
   museu: { base: "assets/models/cidade/museu/", arquivo: "modelo.obj" },
   coliseu: { base: "assets/models/cidade/coliseu/", arquivo: "modelo.obj" },
-  mansao: { base: "assets/models/cidade/mansao/", arquivo: "modelo.obj" },
-  condominio: {
-    base: "assets/models/hgss/Celadon Condominiums/",
-    arquivo: "Celadon Condominiums.obj",
-  },
-  ruina: { base: "assets/models/cidade/ruina/", arquivo: "modelo.obj" },
+  mansao: { base: "assets/models/predios/mansao/", arquivo: "modelo.obj" },
+  condominio: { base: "assets/models/predios/condominio/", arquivo: "modelo.obj" },
+  ruina: { base: "assets/models/predios/ruina/", arquivo: "modelo.obj" },
   poste: { base: "assets/models/cidade/poste/", arquivo: "modelo.obj" },
-  "casa-bark": { base: "assets/models/cidade/casa-bark/", arquivo: "modelo.obj" },
-  "casa-amigo": { base: "assets/models/cidade/casa-amigo/", arquivo: "modelo.obj" },
-  "casa-cherry": { base: "assets/models/cidade/casa-cherry/", arquivo: "modelo.obj" },
-  "casa-guia": { base: "assets/models/cidade/casa-guia/", arquivo: "modelo.obj" },
+  "casa-bark": { base: "assets/models/predios/casa-bark/", arquivo: "modelo.obj" },
+  "casa-amigo": { base: "assets/models/predios/casa-amigo/", arquivo: "modelo.obj" },
+  "casa-cherry": { base: "assets/models/predios/casa-cherry/", arquivo: "modelo.obj" },
+  "casa-guia": { base: "assets/models/predios/casa-guia/", arquivo: "modelo.obj" },
 };
 
 /** Modelos HGSS só pra sítios outdoor (fazenda) — não entram no stream das cidades. */
@@ -55,36 +52,29 @@ function casa(pasta, arquivo, id = null) {
   };
 }
 
+/** Casa HGSS com o fundo fechado (tools/predios/fecharFundo.mjs); a pasta é o id. */
+function fechada(id) {
+  return casa(`assets/models/predios/${id}`, "modelo.obj", id);
+}
+
 const POR_CIDADE = {
   "pallet-town": [
     casa("assets/models/predios/pallet-casa-1", "modelo.obj", "pallet-town-house"),
     casa("assets/models/predios/pallet-casa-2", "modelo.obj", "pallet-town-house-2"),
   ],
-  viridian: [
-    casa("assets/models/hgss/Viridian City Houses/Viridian City House 1", "Viridian City House.obj"),
-    casa("assets/models/hgss/Viridian City Houses/Viridian City House 2", "Viridian City House 2.obj"),
-  ],
-  pewter: [casa("assets/models/hgss/Pewter City House", "Pewter City House.obj")],
-  cerulean: [
-    casa("assets/models/hgss/Cerulean City Houses/Cerulean City House 1", "Cerulean City House 1.obj"),
-    casa("assets/models/hgss/Cerulean City Houses/Cerulean City House 2", "Cerulean City House 2.obj"),
-  ],
-  celadon: [casa("assets/models/hgss/Celadon City House", "Celadon City House.obj")],
+  viridian: [fechada("viridian-city-house"), fechada("viridian-city-house-2")],
+  pewter: [fechada("pewter-city-house")],
+  cerulean: [fechada("cerulean-city-house-1"), fechada("cerulean-city-house-2")],
+  celadon: [fechada("celadon-city-house")],
   saffron: [
-    casa("assets/models/hgss/Saffron City Houses/Saffron City House 1", "Saffron City House 1.obj"),
-    casa("assets/models/hgss/Saffron City Houses/Saffron City House 2", "Saffron City House 2.obj"),
-    casa("assets/models/hgss/Saffron City Houses/Copycat's House", "Copycat's House.obj"),
-    casa("assets/models/hgss/Saffron City Houses/Mr. Psychic's House", "Mr. Psychic's House.obj"),
+    fechada("saffron-city-house-1"),
+    fechada("saffron-city-house-2"),
+    fechada("copycat's-house"),
+    fechada("mr.-psychic's-house"),
   ],
-  lavender: [casa("assets/models/hgss/Lavender Town House", "Lavender Town House.obj")],
-  vermilion: [
-    casa("assets/models/hgss/Vermilion City Houses/Vermilion City House 1", "Vermilion City House 1.obj"),
-    casa("assets/models/hgss/Vermilion City Houses/Vermilion City House 2", "Vermilion City House 2.obj"),
-  ],
-  fuchsia: [
-    casa("assets/models/hgss/Fuchsia City Houses/Fuchsia City House 1", "Fuchsia City House 1.obj"),
-    casa("assets/models/hgss/Fuchsia City Houses/Fuchsia City House 2", "Fuchsia City House 2.obj"),
-  ],
+  lavender: [fechada("lavender-town-house")],
+  vermilion: [fechada("vermilion-city-house-1"), fechada("vermilion-city-house-2")],
+  fuchsia: [fechada("fuchsia-city-house-1"), fechada("fuchsia-city-house-2")],
 };
 
 const POR_ID = new Map();

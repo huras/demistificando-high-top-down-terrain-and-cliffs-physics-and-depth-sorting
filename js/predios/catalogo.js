@@ -1,7 +1,17 @@
+import { PREDIOS_FUNDO } from "../../tools/predios/listaFundo.mjs";
+
 /**
  * Prédios refeitos/fechados. `original` é o modelo importado; `novo` é o
  * gerado em tools/predios/ (fachada de trás completa).
  */
+const FECHADOS_EM_LOTE = PREDIOS_FUNDO.map((p) => ({
+  id: p.id,
+  nome: p.nome,
+  nota: "Fundo espelhado da frente por tools/predios/fecharFundo.mjs (parede, janelas, porta, beirais e oitões).",
+  original: { base: `${p.pasta}/`, arquivo: p.obj },
+  novo: { base: `assets/models/predios/${p.id}/`, arquivo: "modelo.obj" },
+}));
+
 export const PREDIOS = [
   {
     id: "lab",
@@ -61,4 +71,5 @@ export const PREDIOS = [
     original: { base: "assets/models/hgss/MooMoo Farm Silo/", arquivo: "MooMoo Farm Silo.obj" },
     novo: { base: "assets/models/predios/fazenda-silo/", arquivo: "modelo.obj" },
   },
+  ...FECHADOS_EM_LOTE,
 ];

@@ -393,7 +393,12 @@ export function moldeDaMalha(objTexto, portas = null, id = "") {
   const fundo = descreverFundo(solidos, vaos, caixa);
   const vao = caixaDoVao(vaos);
   const predio = caixaLocal(obj.verts, local);
-  const porta = alinharPortaNaFachada(descreverPorta(vao, predio), fundo, predio);
+  const porta = alinharPortaPelaNormal(
+    alinharPortaNaFachada(descreverPorta(vao, predio), fundo, predio),
+    fundo,
+    vaos,
+    predio,
+  );
   let minVX = limites.minX;
   let maxVX = limites.maxX;
   let minVZ = limites.minZ;
@@ -500,6 +505,29 @@ function alinharPortaNaFachada(porta, fundo, predio) {
   const eixo = porta.eixo === 0 ? 0 : 2;
   porta.paraFora = rua;
   porta.plano = rua > 0 ? predio.max[eixo] : predio.min[eixo];
+  return porta;
+}
+
+/**
+ * Prédio fechado (sem fundo aberto): a porta recuada no meio da casa fica mais
+ * perto do fundo que da frente pela caixa. Quem manda é pra onde a face olha.
+ */
+function alinharPortaPelaNormal(porta, fundo, vaos, predio) {
+  if (!porta || fundo || !vaos.length || !predio) return porta;
+  const eixo = porta.eixo === 0 ? 0 : 2;
+  let soma = 0;
+  let total = 0;
+  for (let i = 0; i < vaos.length; i++) {
+    const t = vaos[i];
+    const n = cruz(sub(t.b, t.a), sub(t.c, t.a));
+    soma += n[eixo];
+    total += Math.abs(n[eixo]);
+  }
+  if (total <= 0 || Math.abs(soma) < total * 0.5) return porta;
+  const lado = soma > 0 ? 1 : -1;
+  if (porta.paraFora === lado) return porta;
+  porta.paraFora = lado;
+  porta.plano = lado > 0 ? predio.max[eixo] : predio.min[eixo];
   return porta;
 }
 
