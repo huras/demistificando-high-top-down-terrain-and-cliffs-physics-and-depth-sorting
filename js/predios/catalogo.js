@@ -21,6 +21,13 @@ export const PREDIOS = [
     novo: { base: "assets/models/predios/centro/", arquivo: "modelo.obj" },
   },
   {
+    id: "loja",
+    nome: "Poké Mart",
+    nota: "Fundo espelhado da frente no eixo z = -7: parede com chanfros (parede, friso e faixa de cima) e testeira do telhado no estilo das laterais.",
+    original: { base: "assets/models/cidade/loja/", arquivo: "modelo.obj" },
+    novo: { base: "assets/models/predios/loja/", arquivo: "modelo.obj" },
+  },
+  {
     id: "pallet-casa-1",
     nome: "Pallet — casa 1",
     nota: "Fundo espelhado da frente: empena, testeira do telhado cruzado, beiral, pilares e janelas (sem porta).",
