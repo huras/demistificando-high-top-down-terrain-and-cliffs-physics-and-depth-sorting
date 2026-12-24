@@ -157,7 +157,8 @@ export const DESEMPATE_COLUNA = 0.05;
 
 const VERT_COLUNA = `
 varying vec3 vPivoWorldColuna;
-varying float vFragWorldYColuna;
+varying vec3 vFragWorldColuna;
+varying vec3 vNormalCartaoColuna;
 `;
 
 /**
@@ -178,18 +179,22 @@ function calcColunaVert() {
 {
   vec4 localPivo = vec4(0.0, 0.0, 0.0, 1.0);
   vec4 localFrag = vec4(transformed, 1.0);
+  vec4 localNormal = vec4(0.0, 0.0, 1.0, 0.0);
   #ifdef USE_BATCHING
     localPivo = batchingMatrix * localPivo;
     localFrag = batchingMatrix * localFrag;
+    localNormal = batchingMatrix * localNormal;
   #endif
   #ifdef USE_INSTANCING
     localPivo = instanceMatrix * localPivo;
     localFrag = instanceMatrix * localFrag;
+    localNormal = instanceMatrix * localNormal;
   #endif
   vec4 pivoWorld = modelMatrix * localPivo;
   vec4 fragWorld = modelMatrix * localFrag;
   vPivoWorldColuna = pivoWorld.xyz;
-  vFragWorldYColuna = fragWorld.y;
+  vFragWorldColuna = fragWorld.xyz;
+  vNormalCartaoColuna = (modelMatrix * localNormal).xyz;
 }
 `;
 }
@@ -205,7 +210,18 @@ function calcColunaFrag(folgaTxt, prefTxt, porDistTxt, tetoTxt, colunaTxt) {
       : "";
   return `
 {
-  float yColuna = max(vFragWorldYColuna, vPivoWorldColuna.y);
+  // Y onde o raio da câmera cruza o plano do cartão sem vento. O vento tira o
+  // vértice do plano; com o Y dele, árvores na mesma fileira trocavam de ordem
+  // linha a linha. No plano parado, cartões coplanares empatam exato e o
+  // desempate decide sempre igual.
+  float yPlanoColuna = vFragWorldColuna.y;
+  vec3 raioColuna = vFragWorldColuna - cameraPosition;
+  float denColuna = dot(raioColuna, vNormalCartaoColuna);
+  if (abs(denColuna) > 1e-6) {
+    float tColuna = dot(vPivoWorldColuna - cameraPosition, vNormalCartaoColuna) / denColuna;
+    yPlanoColuna = cameraPosition.y + raioColuna.y * clamp(tColuna, 0.5, 2.0);
+  }
+  float yColuna = max(yPlanoColuna, vPivoWorldColuna.y);
   vec3 colunaWorld = vec3(vPivoWorldColuna.x, yColuna, vPivoWorldColuna.z);
   vec4 colunaVista = viewMatrix * vec4(colunaWorld, 1.0);
   vec4 peVista = viewMatrix * vec4(vPivoWorldColuna, 1.0);
