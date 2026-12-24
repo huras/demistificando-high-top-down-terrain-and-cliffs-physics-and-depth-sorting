@@ -240,9 +240,9 @@ function profundidadeColuna(shader, folgaTxt, prefTxt, porDistTxt, tetoTxt, colu
 }
 
 /**
- * Shadow map na coluna do pé (XZ pivô + Y do vértice), não no cartão câmera.
- * Visível billboarda com a câmera; o caster fica de frente pro sol — amostrar
- * worldPosition do cartão auto-escurece. Coluna = mesma âncora do depth sort.
+ * Shadow map no plano do caster (vertical, de frente pro sol, no pivô), não no
+ * cartão câmera. Visível billboarda com a câmera; o caster fica de frente pro
+ * sol — amostrar worldPosition do cartão auto-escurece.
  */
 const SHADOWMAP_COLUNA = `
 #if ( defined( USE_SHADOWMAP ) && ( NUM_DIR_LIGHT_SHADOWS > 0 || NUM_POINT_LIGHT_SHADOWS > 0 ) ) || ( NUM_SPOT_LIGHT_COORDS > 0 )
@@ -260,7 +260,18 @@ const SHADOWMAP_COLUNA = `
 	#endif
 	vec3 pivoSombraW = ( modelMatrix * localPivoSombra ).xyz;
 	vec3 fragSombraW = ( modelMatrix * localFragSombra ).xyz;
-	vec4 worldPositionColunaSombra = vec4( pivoSombraW.x, max( fragSombraW.y, pivoSombraW.y ), pivoSombraW.z, 1.0 );
+	// Achata no plano do caster (vertical, de frente pro sol, passando no pivô).
+	// Só a coluna do pivô fazia a linha inteira do cartão ler o mesmo texel:
+	// a borda serrilhada da árvore vizinha virava faixas horizontais.
+	vec3 pSombraColuna = vec3( fragSombraW.x, max( fragSombraW.y, pivoSombraW.y ), fragSombraW.z );
+	float solHorizLen = length( uNormalSol.xz );
+	if ( solHorizLen > 1e-3 ) {
+		vec2 nPlanoSol = uNormalSol.xz / solHorizLen;
+		pSombraColuna.xz -= nPlanoSol * dot( pSombraColuna.xz - pivoSombraW.xz, nPlanoSol );
+	} else {
+		pSombraColuna.xz = pivoSombraW.xz;
+	}
+	vec4 worldPositionColunaSombra = vec4( pSombraColuna, 1.0 );
 #endif
 #if defined( USE_SHADOWMAP )
 	#if NUM_DIR_LIGHT_SHADOWS > 0
