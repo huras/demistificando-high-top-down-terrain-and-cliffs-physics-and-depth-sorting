@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prédios 3D</title>
+  <link rel="stylesheet" href="css/pivos.css" />
+  <link rel="stylesheet" href="css/predios.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./node_modules/three/build/three.module.js",
+      "three/addons/": "./node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topo">
+    <a class="topo__voltar" href="index.html">Voltar ao jogo</a>
+    <h1>Prédios 3D</h1>
+    <p class="topo__nota" id="status">Carregando…</p>
+  </header>
+
+  <div class="miolo">
+    <aside class="coluna">
+      <section class="coluna__lista">
+        <h2>Prédio</h2>
+        <ul class="lista lista--alta" id="lista"></ul>
+        <p class="nota" id="nota-predio"></p>
+      </section>
+      <section>
+        <h2>Mostrar</h2>
+        <div class="faixas">
+          <button type="button" data-modo="ambos" class="ativo">Lado a lado</button>
+          <button type="button" data-modo="original">Importado</button>
+          <button type="button" data-modo="novo">Fechado</button>
+        </div>
+      </section>
+      <section>
+        <h2>Câmera</h2>
+        <div class="predios__vistas">
+          <button type="button" data-vista="frente">Frente</button>
+          <button type="button" data-vista="tras">Trás</button>
+          <button type="button" data-vista="topo">Topo</button>
+          <button type="button" data-vista="esquerda">Esquerda</button>
+          <button type="button" data-vista="direita">Direita</button>
+          <button type="button" data-vista="jogo">Jogo</button>
+          <button type="button" data-vista="jogo-tras">Jogo (trás)</button>
+        </div>
+        <label class="campo campo--check"><input id="girar" type="checkbox" /> Girar sozinho</label>
+        <label class="campo campo--check"><input id="arame" type="checkbox" /> Aramado</label>
+        <p class="nota">Arraste pra orbitar, botão direito move, roda aproxima. Faces só de um lado, como no jogo: buraco aparece como buraco.</p>
+      </section>
+    </aside>
+    <div class="palco">
+      <canvas id="vista"></canvas>
+      <span class="predios__rotulo" id="rotulo-original">Importado</span>
+      <span class="predios__rotulo predios__rotulo--novo" id="rotulo-novo">Fechado</span>
+    </div>
+  </div>
+  <script type="module" src="js/predios/visualizador.js"></script>
+</body>
+</html>

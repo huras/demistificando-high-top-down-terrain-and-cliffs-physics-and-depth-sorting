@@ -1,0 +1,42 @@
+.predios__vistas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.predios__vistas button.ativo,
+.faixas button.ativo {
+  border-color: var(--destaque);
+  color: var(--destaque);
+}
+
+.campo--check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.campo--check input {
+  width: auto;
+}
+
+.predios__rotulo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  background: rgba(18, 24, 20, 0.8);
+  border: 1px solid var(--borda);
+  color: var(--suave);
+  white-space: nowrap;
+}
+
+.predios__rotulo--novo {
+  border-color: var(--destaque);
+  color: var(--destaque);
+}
