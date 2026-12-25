@@ -860,6 +860,8 @@ function pushTopoLote(lote, wx, wy, y) {
 
 /** Meio-degrau do vau (prof voxel 1): levanta o topo sólido sob a lâmina. */
 function liftVadoChunk(chunk, ia) {
+  // Deck oco: a água rasa fica no leito, o topo da coluna é a ponte.
+  if ((chunk.baseTopo[ia] | 0) > 0) return 0;
   if ((chunk.aguaCaindo[ia] | 0) === 1) return 0;
   if ((chunk.aguaProf[ia] | 0) !== 1) return 0;
   return AGUA_PROF_VADO;
