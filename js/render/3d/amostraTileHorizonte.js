@@ -73,6 +73,7 @@ function amostraAltura(wx, wy) {
   let h;
   if (dentroDoKanto(wx, wy)) {
     const a = amostraKanto(wx, wy);
+    // Horizonte: sob a ponte o chão é o leito; o deck vem da faixa de estrada.
     const hA = a?.ponte ? a.hLeito : a?.h;
     h = Number.isFinite(hA) ? hA : alturaDoRelevo(wx, wy);
   } else {

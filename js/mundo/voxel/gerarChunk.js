@@ -96,7 +96,7 @@ export function* passosChunk(chunk, seed) {
       // Ponte oca: leito + água até o mar + slab no deck (void entre eles).
       if (amostra?.ponte && amostra.rua) {
         const deck = Math.max(1, amostra.h | 0);
-        const leito = Math.max(1, Math.min(deck - 1, amostra.hLeito | 0));
+        const leito = Math.max(1, Math.min(deck - 2, amostra.hLeito | 0));
         alturas[ly * CHUNK_XZ + lx] = deck;
         preencherColunaSolida(chunk, lx, ly, leito, BLOCO.TERRA);
         if (leito < nivel) {

@@ -307,9 +307,7 @@ function pesoCosturaRelevo(wx, wy, _catalogo, _seed) {
 export function alturaDoRelevoNatural(wx, wy, catalogo = dados, seed = semente) {
   const nivel = nivelMarBlocos(catalogo);
   const t = pesoCosturaRelevo(wx, wy, catalogo, seed);
-  const aK = dentroDoKanto(wx, wy) ? amostraKanto(wx, wy) : null;
-  // Sob a ponte o relevo é o leito; o deck é desenhado à parte.
-  const hKamostra = aK?.ponte ? aK.hLeito : aK?.h;
+  const hKamostra = dentroDoKanto(wx, wy) ? amostraKanto(wx, wy)?.h : null;
   if (t <= 0) {
     return Number.isFinite(hKamostra) ? hKamostra : alturaProcedural(wx, wy, catalogo, seed);
   }

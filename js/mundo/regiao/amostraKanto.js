@@ -393,21 +393,16 @@ function calcularBase(x, y) {
 
   let ponte = !!(rua && zona.tipo === "rota" && zona.agua);
   let hLeito = 0;
-  let chaoAcimaDoDeck = 0;
   if (ponte) {
+    const deck = cotaDeckEstrada(zona);
     const chao = chaoSobPonte(x, y, lx, ly, zona, perfil);
-    // Chão no nível do deck ou acima: não há vão — vira rua comum no relevo.
-    if (chao >= cotaDeckEstrada(zona)) {
-      ponte = false;
-      chaoAcimaDoDeck = chao;
-    } else {
-      hLeito = chao;
-    }
+    // Sem vão livre sob o slab: rua comum, mas na cota do deck — a faixa não muda de altura.
+    if (chao >= deck - 1) ponte = false;
+    else hLeito = chao;
   }
 
   let h;
   if (rua && zona.tipo === "cidade") h = COTA_CIDADE;
-  else if (chaoAcimaDoDeck) h = chaoAcimaDoDeck;
   else if (rua) h = alturaRua(lx, ly, zona);
   else if (zona.tipo === "cidade") h = alturaCidade(x, y, lx, ly, zona, perfil);
   else h = alturaNatural(x, y, zona, perfil);
