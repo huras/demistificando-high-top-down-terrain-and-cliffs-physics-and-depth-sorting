@@ -43,6 +43,8 @@ export const ALTURA_CORPO = 1.7;
 /** Corrida (células/s e células/s²). */
 export const VELOCIDADE_MAX = 4.4;
 export const VELOCIDADE_SPRINT = 7.6; // Shift
+/** No pulo, o teto horizontal é isto × o máximo que valeria no chão. */
+export const VEL_AR_PULO_MUL = 1.5;
 export const ACELERACAO_CHAO = 32;
 export const ATRITO_CHAO = 26;
 export const ACELERACAO_AR = 16;

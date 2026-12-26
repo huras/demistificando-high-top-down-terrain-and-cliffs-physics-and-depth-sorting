@@ -4,6 +4,7 @@ import {
   POKEMON,
   VELOCIDADE_MAX,
   VELOCIDADE_SPRINT,
+  VEL_AR_PULO_MUL,
 } from "../config.js";
 import { conterNoInterior } from "../jogo/pisoInterior.js";
 import {
@@ -223,7 +224,7 @@ export function atualizarMovimentoDirecionado(corpo, dxIn, dyIn, dt, opts = {}) 
   if (corpo.noChao) atualizarNoChao(corpo, dx, dy, dt, autoEscalar);
   else {
     if (!planando) corpo.correndo = false;
-    atualizarNoAr(corpo, dx, dy, dt, desceAsa);
+    atualizarNoAr(corpo, dx, dy, dt, desceAsa, forcarCorrida);
     if (autoEscalar && !corpo.escalando && !corpo.mantle) {
       const res = tentarEscalar(corpo);
       if (res?.ok) {
@@ -326,10 +327,7 @@ function atualizarNoChao(corpo, dx, dy, dt, autoEscalar = false) {
   corpo.planando = false;
   corpo.tempoAr = 0;
   const mulForca = Number(corpo.forcaVelMul);
-  let velBase = corpo.correndo ? VELOCIDADE_SPRINT : VELOCIDADE_MAX;
-  if (corpo.simbioseAtivo && corpo.correndo) velBase = VELOCIDADE_MAX * 1.7;
-  const velMax =
-    velBase * (Number.isFinite(mulForca) && mulForca > 0 ? mulForca : 1) * mulGraca(corpo);
+  const velMax = velMaxNoChao(corpo, corpo.correndo, mulForca);
   const fase = inicioPassoChao(corpo, velMax);
   if (fase === "nado") {
     atualizarNado(corpo, dx, dy, dt);
@@ -433,13 +431,19 @@ function atualizarNoChao(corpo, dx, dy, dt, autoEscalar = false) {
   }
 }
 
-function atualizarNoAr(corpo, dx, dy, dt, desceAsa = false) {
+function velMaxNoChao(corpo, correndo, mulForca = Number(corpo.forcaVelMul)) {
+  let velBase = correndo ? VELOCIDADE_SPRINT : VELOCIDADE_MAX;
+  if (corpo.simbioseAtivo && correndo) velBase = VELOCIDADE_MAX * 1.7;
+  return velBase * (Number.isFinite(mulForca) && mulForca > 0 ? mulForca : 1) * mulGraca(corpo);
+}
+
+function atualizarNoAr(corpo, dx, dy, dt, desceAsa = false, correndo = false) {
   const planando = estaPlanando(corpo);
   if (planando) {
     atualizarCorridaAsaDelta(corpo, dx, dy, dt, corpo.correndo);
   } else {
     corpo.correndo = false;
-    atualizarCorrida(corpo, dx, dy, dt, false, VELOCIDADE_MAX * mulGraca(corpo));
+    atualizarCorrida(corpo, dx, dy, dt, false, velMaxNoChao(corpo, correndo) * VEL_AR_PULO_MUL);
   }
 
   const passoX = corpo.vx * dt;
